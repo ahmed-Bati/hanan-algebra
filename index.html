@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algebraic Calculations — Lesson 1 (4ème / Grade 8)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --plum: #9b1454;
+      --berry: #d81b72;
+      --indigo: #312e81;
+      --emerald: #059669;
+      --amber: #d97706;
+      --bg-blush: #fdf8fb;
+      --ink: #1e1b4b;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-blush);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(216, 27, 114, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(49, 46, 129, 0.06) 0px, transparent 50%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.09em;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .glass-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .module-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .module-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -8px rgba(155, 20, 84, 0.14);
+    }
+
+    .exercise-card {
+      border-left: 5px solid var(--berry);
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .exercise-card.is-done {
+      border-left-color: var(--emerald);
+      background-color: #f4fdf8;
+    }
+
+    .confidence-card {
+      transition: all 0.18s ease;
+    }
+    .confidence-card.selected {
+      border-color: var(--berry);
+      background-color: #fdf2f8;
+      box-shadow: 0 0 0 3px rgba(216, 27, 114, 0.15);
+    }
+
+    .page-fade {
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    @media print {
+      header, #confettiCanvas, .no-print, button, .modal-backdrop {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      #printReportArea {
+        display: block !important;
+        position: static !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-200 selection:text-indigo-950 min-h-screen flex flex-col">
+
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Toast Notification -->
+<div id="toastBanner" class="fixed bottom-5 right-5 z-[90] hidden max-w-sm rounded-2xl px-4 py-3 text-sm font-bold text-white shadow-xl transition-all"></div>
+
+<!-- ==================== STICKY HEADER ==================== -->
+<header class="glass-header sticky top-0 z-30 border-b border-pink-100 shadow-xs no-print">
+  <div class="max-w-6xl mx-auto px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button type="button" onclick="handleBrandClick()" class="flex items-center gap-3 text-left group cursor-pointer">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#9b1454] via-[#d81b72] to-[#312e81] text-white flex items-center justify-center font-black text-lg shadow-sm group-hover:scale-105 transition">
+          M
+        </div>
+        <div>
+          <div class="font-extrabold text-indigo-950 text-sm sm:text-base leading-tight">
+            Mathematics <span class="text-[#9b1454]">&middot; 4&egrave;me / Grade 8</span>
+          </div>
+          <div id="headerSubtitle" class="text-xs text-slate-500 font-medium">
+            Lesson 1: Introduction to Algebra
+          </div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div id="studentHeaderProgress" class="flex items-center gap-2 bg-pink-50 border border-pink-200/80 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-indigo-950">
+          <span>Practice:</span>
+          <span id="doneCount" class="text-[#d81b72] font-extrabold">0</span>
+          <span class="text-slate-400">/</span>
+          <span id="totalCount">24</span>
+        </div>
+
+        <button type="button" id="modeToggleBtn" onclick="handleModeToggle()"
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-indigo-200 bg-white text-indigo-950 hover:bg-indigo-50 transition shadow-xs cursor-pointer">
+          <span id="modeDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="modeLabel">Teacher Console</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="headerProgressTrack" class="w-full h-1.5 bg-pink-100 rounded-full overflow-hidden mt-2.5">
+      <div id="headerProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#9b1454] via-[#d81b72] to-[#312e81] transition-all duration-300"></div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== STUDENT MODE CONTAINER ==================== -->
+<div id="studentApp" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 pb-16">
+
+  <!-- 1. FRONT PAGE HUB -->
+  <section id="frontPageView" class="page-fade space-y-6">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#9b1454] via-[#b81663] to-[#312e81] text-white p-6 sm:p-9 shadow-lg">
+      <div class="relative z-10 max-w-3xl">
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-white/15 backdrop-blur-xs border border-white/25 px-3.5 py-1 rounded-full">
+          4&egrave;me / Grade 8 &middot; Calcul litt&eacute;ral
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-black mt-3 leading-tight tracking-tight">
+          Algebraic Calculations &mdash; Lesson 1: Introduction to Algebra
+        </h1>
+        <p class="text-pink-100 mt-2.5 text-sm sm:text-base leading-relaxed">
+          Master algebraic writing conventions, identify every part of an expression, translate words and calculation programs, evaluate with negative numbers, and submit your 22-question graded homework directly to your teacher.
+        </p>
+
+        <div class="mt-5 bg-white/10 border border-white/20 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1.5">
+            <span>Overall Lesson Practice Progress</span>
+            <span id="heroProgressText">0% (0 / 24 activities)</span>
+          </div>
+          <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
+            <div id="heroProgressBar" class="h-full w-0 bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" onclick="openModule(0)"
+            class="px-5 py-2.5 rounded-full bg-white text-[#9b1454] font-extrabold text-sm shadow-md hover:bg-pink-50 transition cursor-pointer">
+            Start from Module 0 &rarr;
+          </button>
+          <button type="button" onclick="openFullLessonView()"
+            class="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+            View Full Lesson (All Pages)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg sm:text-xl font-extrabold text-indigo-950">Choose a Module</h2>
+        <span class="text-xs font-semibold text-slate-500">Click any card to begin</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <button type="button" onclick="openModule(0)"
+          class="module-card text-left bg-white rounded-3xl p-5 border-2 border-indigo-200 hover:border-indigo-400 shadow-xs flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-800 flex items-center justify-center text-xl font-black">0</span>
+              <span id="card-badge-0" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">0 / 4 Done</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mt-3">Prior Knowledge Warm-Up</h3>
+            <p class="text-xs font-semibold text-indigo-700">V&eacute;rification des pr&eacute;requis</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">Order of operations, signed numbers (<i>nombres relatifs</i>), and squaring negative numbers.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-700">
+            <span>4 Interactive Checks</span>
+            <span>Open &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openModule(1)"
+          class="module-card text-left bg-white rounded-3xl p-5 border-2 border-pink-200 hover:border-[#d81b72] shadow-xs flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-11 h-11 rounded-2xl bg-pink-100 text-[#9b1454] flex items-center justify-center text-xl font-black">1</span>
+              <span id="card-badge-1" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-pink-50 text-[#9b1454] border border-pink-200">0 / 5 Done</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mt-3">Writing Conventions</h3>
+            <p class="text-xs font-semibold text-[#9b1454]">Conventions d'&eacute;criture</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">Omitting &times;, invisible 1, <span class="math">x + x</span> vs <span class="math">x &times; x</span>, 6 worked examples &amp; 5 checks.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#9b1454]">
+            <span>6 Examples + 5 Checks</span>
+            <span>Open &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openModule(2)"
+          class="module-card text-left bg-white rounded-3xl p-5 border-2 border-purple-200 hover:border-purple-400 shadow-xs flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl font-black">2</span>
+              <span id="card-badge-2" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-50 text-purple-800 border border-purple-200">0 / 5 Done</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mt-3">Anatomy of an Expression</h3>
+            <p class="text-xs font-semibold text-purple-700">Vocabulaire</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">Terms, variables, coefficients with signs, constants, expression vs. equation, 4 examples &amp; 5 checks.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-purple-700">
+            <span>4 Examples + 5 Checks</span>
+            <span>Open &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openModule(3)"
+          class="module-card text-left bg-white rounded-3xl p-5 border-2 border-teal-200 hover:border-teal-400 shadow-xs flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-11 h-11 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center text-xl font-black">3</span>
+              <span id="card-badge-3" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">0 / 5 Done</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mt-3">Translating Words &amp; Programs</h3>
+            <p class="text-xs font-semibold text-teal-700">Traduire un &eacute;nonc&eacute;</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">Keyword table, subtraction order trap, calculation programs, 4 worked examples &amp; 5 checks.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-teal-700">
+            <span>4 Examples + 5 Checks</span>
+            <span>Open &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openModule(4)"
+          class="module-card text-left bg-white rounded-3xl p-5 border-2 border-amber-200 hover:border-amber-400 shadow-xs flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-black">4</span>
+              <span id="card-badge-4" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">0 / 5 Done</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mt-3">Evaluating Expressions</h3>
+            <p class="text-xs font-semibold text-amber-700">Calculer la valeur</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">3-step substitution method with positive numbers, negatives, negative squares, 5 examples &amp; 5 checks.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-amber-700">
+            <span>5 Examples + 5 Checks</span>
+            <span>Open &rarr;</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openModule(5)"
+          class="module-card text-left bg-gradient-to-br from-emerald-50 to-white rounded-3xl p-5 border-2 border-emerald-300 hover:border-emerald-500 shadow-xs flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-black">&#9998;</span>
+              <span id="card-badge-5" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">22 Questions</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 mt-3">Graded Homework &amp; Submission</h3>
+            <p class="text-xs font-semibold text-emerald-700">Devoirs &middot; Auto-Report</p>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">Complete Sections A&ndash;D (22 questions) and submit your report directly to your teacher.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs font-bold text-emerald-700">
+            <span>22 Questions (A&ndash;D)</span>
+            <span>Open Homework &rarr;</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MODULE PAGES CONTAINER -->
+  <div id="modulePagesWrapper" class="hidden space-y-6">
+    <div id="topPageNav" class="no-print flex flex-wrap items-center justify-between gap-2 bg-white border border-pink-100 rounded-2xl px-4 py-3 shadow-xs">
+      <button type="button" onclick="showFrontPage()"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 text-[#9b1454] font-bold text-xs sm:text-sm hover:bg-pink-100 transition cursor-pointer">
+        &larr; Front Page
+      </button>
+      <div id="topPageIndicator" class="text-xs sm:text-sm font-extrabold text-indigo-950">Module</div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="topPrevBtn" onclick="navigateModule(-1)"
+          class="px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-200 transition cursor-pointer">
+          &larr; Previous Page
+        </button>
+        <button type="button" id="topNextBtn" onclick="navigateModule(1)"
+          class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#9b1454] to-[#d81b72] text-white font-bold text-xs sm:text-sm hover:opacity-95 transition shadow-xs cursor-pointer">
+          Next Page &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODULE 0: PRIOR KNOWLEDGE ==================== -->
+    <section id="module-0" class="lesson-module hidden page-fade space-y-5">
+      <div class="bg-white border border-indigo-200 rounded-3xl p-6 shadow-xs space-y-4">
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">
+          Module 0 &middot; V&eacute;rification des pr&eacute;requis
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-indigo-950">Prior Knowledge Warm-Up</h2>
+        <p class="text-slate-600 text-sm sm:text-base">Before using letters in algebra, make sure these three arithmetic rules are automatic:</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4">
+            <h3 class="font-extrabold text-indigo-950 text-sm mb-1.5">1. Order of Operations</h3>
+            <p class="text-xs sm:text-sm text-slate-700"><b>Parentheses</b> &rarr; <b>Squares</b> &rarr; <b>&times; / &divide;</b> &rarr; <b>+ / &minus;</b> (left to right).</p>
+            <div class="mt-2.5 text-xs bg-white rounded-xl p-2.5 border border-indigo-100">
+              <span class="math">2 + 3 &times; 4 = 2 + 12 = <b>14</b></span><br/>
+              <span class="math">(2 + 3) &times; 4 = 5 &times; 4 = <b>20</b></span>
+            </div>
+          </div>
+          <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4">
+            <h3 class="font-extrabold text-indigo-950 text-sm mb-1.5">2. Signed Numbers (Relatifs)</h3>
+            <p class="text-xs sm:text-sm text-slate-700">Adding two negatives stays negative; multiplying two negatives gives a positive.</p>
+            <div class="mt-2.5 text-xs bg-white rounded-xl p-2.5 border border-indigo-100">
+              <span class="math">&minus;7 + 12 = <b>5</b></span> &nbsp;|&nbsp; <span class="math">&minus;4 &minus; 6 = <b>&minus;10</b></span><br/>
+              <span class="math">(&minus;3) &times; (&minus;4) = <b>+12</b></span>
+            </div>
+          </div>
+          <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4">
+            <h3 class="font-extrabold text-indigo-950 text-sm mb-1.5">3. Squares &amp; Negative Bases</h3>
+            <p class="text-xs sm:text-sm text-slate-700">Squaring multiplies a number by <b>itself</b>, not by 2.</p>
+            <div class="mt-2.5 text-xs bg-white rounded-xl p-2.5 border border-indigo-100">
+              <span class="math">5&sup2; = 5 &times; 5 = <b>25</b></span><br/>
+              <span class="math">(&minus;3)&sup2; = <b>9</b></span> &nbsp;vs&nbsp; <span class="math">&minus;3&sup2; = <b>&minus;9</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="p1" data-module="0">
+          <span class="text-xs font-bold uppercase text-indigo-800 bg-indigo-50 px-2.5 py-0.5 rounded-full">Warm-Up 1 &middot; Order of operations</span>
+          <h3 class="text-lg font-bold mt-2">Calculate: <span class="math">3 + 4 &times; 5</span></h3>
+          <input type="text" id="in-p1" data-verify="btn-p1" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-p1" onclick="checkNum('p1', 23, 'Correct! Multiply first: 4 × 5 = 20, then 3 + 20 = 23.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleHint('p1')" class="px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm hover:bg-amber-100 transition cursor-pointer">Hint</button>
+            <button type="button" onclick="toggleBox('sol-p1')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="hint-p1" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">Do NOT add 3 + 4 first! Multiplication has priority over addition.</div>
+          <div id="sol-p1" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <span class="math">3 + (4 &times; 5) = 3 + 20 = <b>23</b></span>.</div>
+          <div id="fb-p1" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="p2" data-module="0">
+          <span class="text-xs font-bold uppercase text-indigo-800 bg-indigo-50 px-2.5 py-0.5 rounded-full">Warm-Up 2 &middot; Signed numbers</span>
+          <h3 class="text-lg font-bold mt-2">Calculate: <span class="math">(&minus;5) &times; (&minus;3) &minus; 8</span></h3>
+          <input type="text" id="in-p2" data-verify="btn-p2" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-p2" onclick="checkNum('p2', 7, 'Correct! (−5) × (−3) = +15, then 15 − 8 = 7.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleHint('p2')" class="px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm hover:bg-amber-100 transition cursor-pointer">Hint</button>
+            <button type="button" onclick="toggleBox('sol-p2')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="hint-p2" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">Multiply (&minus;5) &times; (&minus;3) first. Remember: (&minus;) &times; (&minus;) = (+).</div>
+          <div id="sol-p2" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <span class="math">(&minus;5) &times; (&minus;3) = 15</span>, then <span class="math">15 &minus; 8 = <b>7</b></span>.</div>
+          <div id="fb-p2" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="p3" data-module="0">
+          <span class="text-xs font-bold uppercase text-indigo-800 bg-indigo-50 px-2.5 py-0.5 rounded-full">Warm-Up 3 &middot; Squares &amp; negative bases</span>
+          <h3 class="text-lg font-bold mt-2">Calculate: <span class="math">(&minus;4)&sup2;</span></h3>
+          <input type="text" id="in-p3" data-verify="btn-p3" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-p3" onclick="checkNum('p3', 16, 'Correct! (−4)² = (−4) × (−4) = +16.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleHint('p3')" class="px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm hover:bg-amber-100 transition cursor-pointer">Hint</button>
+            <button type="button" onclick="toggleBox('sol-p3')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="hint-p3" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">Parentheses mean the minus sign is squared too: (&minus;4) &times; (&minus;4).</div>
+          <div id="sol-p3" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <span class="math">(&minus;4)&sup2; = (&minus;4) &times; (&minus;4) = <b>16</b></span>.</div>
+          <div id="fb-p3" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="p4" data-module="0">
+          <span class="text-xs font-bold uppercase text-indigo-800 bg-indigo-50 px-2.5 py-0.5 rounded-full">Warm-Up 4 &middot; Mixed operations</span>
+          <h3 class="text-lg font-bold mt-2">Calculate: <span class="math">20 &minus; 3 &times; 6 + (&minus;2)</span></h3>
+          <input type="text" id="in-p4" data-verify="btn-p4" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-p4" onclick="checkNum('p4', 0, 'Correct! 20 − 18 + (−2) = 2 − 2 = 0.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleHint('p4')" class="px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm hover:bg-amber-100 transition cursor-pointer">Hint</button>
+            <button type="button" onclick="toggleBox('sol-p4')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="hint-p4" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">Compute 3 &times; 6 = 18 first, then calculate 20 &minus; 18 + (&minus;2).</div>
+          <div id="sol-p4" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <span class="math">20 &minus; 18 + (&minus;2) = 2 + (&minus;2) = <b>0</b></span>.</div>
+          <div id="fb-p4" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+      </div>
+
+      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-5">
+        <span id="status-mod-0" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 mb-2">Module 0 progress: 0 / 4</span>
+        <h3 class="font-extrabold text-indigo-950 text-base">End-of-Topic Feedback</h3>
+        <ul class="list-disc ml-5 mt-1.5 text-sm text-slate-700 space-y-1">
+          <li><b>Missed Warm-Up 1 or 4?</b> Underline multiplications before adding or subtracting.</li>
+          <li><b>Missed Warm-Up 2 or 3?</b> Review <i>nombres relatifs</i>: <span class="math">(&minus;) &times; (&minus;) = (+)</span> and <span class="math">(&minus;4)&sup2; = +16</span>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 1: WRITING CONVENTIONS ==================== -->
+    <section id="module-1" class="lesson-module hidden page-fade space-y-5">
+      <div class="bg-white border border-pink-200 rounded-3xl p-6 shadow-xs space-y-4">
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-pink-100 text-[#9b1454] px-3 py-1 rounded-full">
+          Module 1 &middot; Conventions d'&eacute;criture
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-indigo-950">Writing Conventions in Algebra</h2>
+        <p class="text-slate-700 text-sm sm:text-base">
+          Because the letter <span class="math">x</span> looks like the multiplication sign <span class="math">&times;</span>, we <b>omit the &times; sign</b> in three situations:
+        </p>
+
+        <div class="overflow-x-auto rounded-2xl border border-pink-200">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead class="bg-pink-50 text-[#9b1454]">
+              <tr>
+                <th class="p-3 border-b border-pink-200">Situation</th>
+                <th class="p-3 border-b border-pink-200">Written in Full</th>
+                <th class="p-3 border-b border-pink-200">Simplified</th>
+                <th class="p-3 border-b border-pink-200">Rule</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-pink-100">
+              <tr><td class="p-3 font-medium">Number &times; Letter</td><td class="p-3 math">3 &times; x</td><td class="p-3 math text-[#9b1454]">3x</td><td class="p-3">Always write the <b>number first</b> (<span class="math">x3</span> is incorrect).</td></tr>
+              <tr class="bg-pink-50/30"><td class="p-3 font-medium">Letter &times; Letter</td><td class="p-3 math">b &times; a</td><td class="p-3 math text-[#9b1454]">ab</td><td class="p-3">Write letters in alphabetical order.</td></tr>
+              <tr><td class="p-3 font-medium">Factor &times; Parentheses</td><td class="p-3 math">4 &times; (x + 2)</td><td class="p-3 math text-[#9b1454]">4(x + 2)</td><td class="p-3">Drop &times; right before an opening parenthesis.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 border-l-4 border-l-amber-500 rounded-2xl p-4 text-sm text-amber-950">
+          <div class="font-extrabold text-amber-800 mb-1">&#9888;&#65039; Three Pitfalls to Avoid</div>
+          <ul class="list-disc ml-5 space-y-1">
+            <li><b>Never drop &times; between two plain numbers:</b> <span class="math">3 &times; 5 = 15</span>, <b>not</b> 35.</li>
+            <li><b>Invisible 1 and Zero:</b> <span class="math">1 &times; x = x</span>, <span class="math">&minus;1 &times; y = &minus;y</span>, and <span class="math">0 &times; x = 0</span>.</li>
+            <li><b>Addition vs. Multiplication:</b> <span class="math">x + x = 2x</span>, whereas <span class="math">x &times; x = x&sup2;</span>.</li>
+          </ul>
+        </div>
+
+        <div class="bg-pink-50/70 border-l-4 border-[#d81b72] rounded-2xl p-4 text-sm space-y-1.5">
+          <div class="font-extrabold text-[#9b1454] mb-1">Worked Examples (6 Examples)</div>
+          <div>1. <span class="math">7 &times; a + 1 &times; b = <b>7a + b</b></span></div>
+          <div>2. <span class="math">y &times; y + 5 &times; 2 = <b>y&sup2; + 10</b></span> <span class="text-slate-500">(not 2y + 52)</span></div>
+          <div>3. <span class="math">3 &times; (n &minus; 4) = <b>3(n &minus; 4)</b></span></div>
+          <div>4. <span class="math">x &times; 6 &minus; 1 &times; y = <b>6x &minus; y</b></span></div>
+          <div>5. <span class="math">a &times; a &times; a = <b>a&sup3;</b></span> <span class="text-slate-500">(cube, not 3a)</span></div>
+          <div>6. <span class="math">0 &times; k + 8 &times; 1 = <b>8</b></span></div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t1q1" data-module="1">
+          <span class="text-xs font-bold uppercase text-[#9b1454] bg-pink-50 px-2.5 py-0.5 rounded-full">Topic 1 &middot; Check 1 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Choose the correct simplified form of <span class="math">m &times; 9 + 1 &times; t</span>:</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q1" value="A" class="accent-[#d81b72]"> A. <span class="math">m9 + 1t</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q1" value="B" class="accent-[#d81b72]"> B. <span class="math">9m + t</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q1" value="C" class="accent-[#d81b72]"> C. <span class="math">9mt</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q1" value="D" class="accent-[#d81b72]"> D. <span class="math">m + 9t</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t1q1', 'B', 'Correct! Number goes first (9m), and 1 × t simplifies to t.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleHint('t1q1')" class="px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm hover:bg-amber-100 transition cursor-pointer">Hint</button>
+            <button type="button" onclick="toggleBox('sol-t1q1')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="hint-t1q1" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">Put 9 in front of m, and drop the invisible 1 in front of t.</div>
+          <div id="sol-t1q1" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>B (<span class="math">9m + t</span>)</b>.</div>
+          <div id="fb-t1q1" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t1q2" data-module="1">
+          <span class="text-xs font-bold uppercase text-[#9b1454] bg-pink-50 px-2.5 py-0.5 rounded-full">Topic 1 &middot; Check 2 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Which is the correct simplified form of <span class="math">a &times; a + 4 &times; 7</span>?</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q2" value="A" class="accent-[#d81b72]"> A. <span class="math">2a + 47</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q2" value="B" class="accent-[#d81b72]"> B. <span class="math">a&sup2; + 47</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q2" value="C" class="accent-[#d81b72]"> C. <span class="math">2a + 28</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q2" value="D" class="accent-[#d81b72]"> D. <span class="math">a&sup2; + 28</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t1q2', 'D', 'Correct! a × a = a² (not 2a), and 4 × 7 = 28 (never 47!).')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleHint('t1q2')" class="px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm hover:bg-amber-100 transition cursor-pointer">Hint</button>
+            <button type="button" onclick="toggleBox('sol-t1q2')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="hint-t1q2" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">a multiplied by itself is a&sup2;. Between two numbers, compute 4 &times; 7.</div>
+          <div id="sol-t1q2" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>D (<span class="math">a&sup2; + 28</span>)</b>.</div>
+          <div id="fb-t1q2" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t1q3" data-module="1">
+          <span class="text-xs font-bold uppercase text-[#9b1454] bg-pink-50 px-2.5 py-0.5 rounded-full">Topic 1 &middot; Check 3</span>
+          <h3 class="text-lg font-bold mt-2">Simplify completely: <span class="math">5 &times; (y + 3) + 0 &times; x</span></h3>
+          <input type="text" id="in-t1q3" data-verify="btn-t1q3" placeholder="Type simplified expression"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t1q3" onclick="checkExpr('t1q3', ['5(y+3)', '5(3+y)'], 'Correct! Drop × before the parenthesis, and 0 × x = 0 disappears.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleHint('t1q3')" class="px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm hover:bg-amber-100 transition cursor-pointer">Hint</button>
+            <button type="button" onclick="toggleBox('sol-t1q3')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="hint-t1q3" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950">0 &times; x = 0, so adding 0 changes nothing.</div>
+          <div id="sol-t1q3" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b><span class="math">5(y + 3)</span></b>.</div>
+          <div id="fb-t1q3" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t1q4" data-module="1">
+          <span class="text-xs font-bold uppercase text-[#9b1454] bg-pink-50 px-2.5 py-0.5 rounded-full">Topic 1 &middot; Check 4 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Simplify: <span class="math">b &times; a &times; 4</span></h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q4" value="A" class="accent-[#d81b72]"> A. <span class="math">ba4</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q4" value="B" class="accent-[#d81b72]"> B. <span class="math">4ab</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q4" value="C" class="accent-[#d81b72]"> C. <span class="math">4ba</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q4" value="D" class="accent-[#d81b72]"> D. <span class="math">ab + 4</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t1q4', 'B', 'Correct! Number goes first, then letters in alphabetical order: 4ab.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t1q4')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t1q4" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>B (<span class="math">4ab</span>)</b>.</div>
+          <div id="fb-t1q4" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t1q5" data-module="1">
+          <span class="text-xs font-bold uppercase text-[#9b1454] bg-pink-50 px-2.5 py-0.5 rounded-full">Topic 1 &middot; Check 5 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Which expression equals <span class="math">x + x + x</span>?</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q5" value="A" class="accent-[#d81b72]"> A. <span class="math">x&sup3;</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q5" value="B" class="accent-[#d81b72]"> B. <span class="math">3x</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q5" value="C" class="accent-[#d81b72]"> C. <span class="math">x + 3</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-pink-100 hover:bg-pink-50/40 cursor-pointer"><input type="radio" name="q-t1q5" value="D" class="accent-[#d81b72]"> D. <span class="math">3x&sup3;</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t1q5', 'B', 'Correct! Repeated addition gives 3x, whereas multiplication gives x³.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t1q5')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t1q5" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>B (<span class="math">3x</span>)</b>.</div>
+          <div id="fb-t1q5" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+      </div>
+
+      <div class="bg-pink-50 border border-pink-200 rounded-2xl p-5">
+        <span id="status-mod-1" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-pink-100 text-[#9b1454] mb-2">Module 1 progress: 0 / 5</span>
+        <h3 class="font-extrabold text-[#9b1454] text-base">End-of-Topic 1 Feedback</h3>
+        <ul class="list-disc ml-5 mt-1.5 text-sm text-slate-700 space-y-1">
+          <li><b>Wrote <span class="math">m9</span>?</b> Always put the number before the letter (<span class="math">9m</span>).</li>
+          <li><b>Confused <span class="math">a &times; a</span> with <span class="math">2a</span>?</b> Repeated addition gives <span class="math">2a</span>; repeated multiplication gives <span class="math">a&sup2;</span>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 2: ANATOMY OF AN EXPRESSION ==================== -->
+    <section id="module-2" class="lesson-module hidden page-fade space-y-5">
+      <div class="bg-white border border-purple-200 rounded-3xl p-6 shadow-xs space-y-4">
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-purple-100 text-purple-800 px-3 py-1 rounded-full">
+          Module 2 &middot; Vocabulaire
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-indigo-950">Anatomy of an Algebraic Expression</h2>
+        <p class="text-slate-700 text-sm sm:text-base">
+          An <b>algebraic expression</b> contains numbers, variables, and operations with <b>no equals sign</b>. An <b>equation</b> uses <span class="math">=</span> to state that two expressions are equal.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-4">
+            <div class="font-extrabold text-purple-800 text-sm">Variable</div>
+            <p class="text-xs text-slate-600 mt-1">A letter representing a number.</p>
+            <div class="mt-2 text-sm font-bold">In <span class="math">5x &minus; 8</span>: <span class="math text-purple-700">x</span></div>
+          </div>
+          <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-4">
+            <div class="font-extrabold text-purple-800 text-sm">Coefficient</div>
+            <p class="text-xs text-slate-600 mt-1">Numerical factor multiplying a variable (<b>keep its sign!</b>).</p>
+            <div class="mt-2 text-sm font-bold">In <span class="math">&minus;4m</span>: <span class="math text-purple-700">&minus;4</span></div>
+          </div>
+          <div class="bg-purple-50/50 border border-purple-200 rounded-2xl p-4">
+            <div class="font-extrabold text-purple-800 text-sm">Constant Term</div>
+            <p class="text-xs text-slate-600 mt-1">Fixed number with no variable (<b>keep its sign!</b>).</p>
+            <div class="mt-2 text-sm font-bold">In <span class="math">5x &minus; 8</span>: <span class="math text-purple-700">&minus;8</span></div>
+          </div>
+        </div>
+
+        <div class="bg-purple-50/70 border-l-4 border-purple-600 rounded-2xl p-4 text-sm space-y-1.5">
+          <div class="font-extrabold text-purple-900 mb-1">Worked Examples (4 Examples)</div>
+          <div>1. In <span class="math">7x &minus; 12</span>: variable = <span class="math">x</span>, coefficient = <b>7</b>, constant = <b>&minus;12</b>.</div>
+          <div>2. In <span class="math">&minus;y + 4</span>: coefficient of <span class="math">y</span> = <b>&minus;1</b>, constant = <b>4</b>.</div>
+          <div>3. <span class="math">3x + 5</span> is an <b>expression</b> (no <span class="math">=</span> sign).</div>
+          <div>4. <span class="math">3x + 5 = 11</span> is an <b>equation</b> (has an <span class="math">=</span> sign).</div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t2q1" data-module="2">
+          <span class="text-xs font-bold uppercase text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">Topic 2 &middot; Check 1 (Multi-select)</span>
+          <h3 class="text-lg font-bold mt-2">In <span class="math">5x + 8</span>, select ALL correct statements.</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="checkbox" class="multi-t2q1 accent-purple-700" value="variable"> <span class="math">x</span> is the variable</label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="checkbox" class="multi-t2q1 accent-purple-700" value="coefficient"> <span class="math">5</span> is the coefficient</label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="checkbox" class="multi-t2q1 accent-purple-700" value="constant"> <span class="math">8</span> is the constant term</label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="checkbox" class="multi-t2q1 accent-purple-700" value="wrong"> <span class="math">8</span> is the variable</label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkMulti('t2q1', ['coefficient','constant','variable'], 'Correct! x is the variable, 5 is the coefficient, and 8 is the constant term.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t2q1')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t2q1" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> Select the first three checkboxes.</div>
+          <div id="fb-t2q1" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t2q2" data-module="2">
+          <span class="text-xs font-bold uppercase text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">Topic 2 &middot; Check 2</span>
+          <h3 class="text-lg font-bold mt-2">What is the coefficient of <span class="math">&minus;4m</span>?</h3>
+          <input type="text" id="in-t2q2" data-verify="btn-t2q2" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t2q2" onclick="checkNum('t2q2', -4, 'Correct! Keep the minus sign: −4.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t2q2')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t2q2" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>&minus;4</b>.</div>
+          <div id="fb-t2q2" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t2q3" data-module="2">
+          <span class="text-xs font-bold uppercase text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">Topic 2 &middot; Check 3 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">What is the constant term in <span class="math">7x &minus; 12</span>?</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="radio" name="q-t2q3" value="A" class="accent-purple-700"> A. 7</label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="radio" name="q-t2q3" value="B" class="accent-purple-700"> B. <span class="math">x</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="radio" name="q-t2q3" value="C" class="accent-purple-700"> C. &minus;12</label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="radio" name="q-t2q3" value="D" class="accent-purple-700"> D. 12</label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t2q3', 'C', 'Correct! The constant term keeps its minus sign: −12.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t2q3')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t2q3" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>C (&minus;12)</b>.</div>
+          <div id="fb-t2q3" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t2q4" data-module="2">
+          <span class="text-xs font-bold uppercase text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">Topic 2 &middot; Check 4</span>
+          <h3 class="text-lg font-bold mt-2">What is the coefficient of <span class="math">a</span> in <span class="math">&minus;a + 9</span>?</h3>
+          <input type="text" id="in-t2q4" data-verify="btn-t2q4" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t2q4" onclick="checkNum('t2q4', -1, 'Correct! −a means −1 × a, so its coefficient is −1.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t2q4')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t2q4" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>&minus;1</b>.</div>
+          <div id="fb-t2q4" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t2q5" data-module="2">
+          <span class="text-xs font-bold uppercase text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">Topic 2 &middot; Check 5 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Which of the following is an <b>equation</b>?</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="radio" name="q-t2q5" value="A" class="accent-purple-700"> A. <span class="math">4x + 9</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="radio" name="q-t2q5" value="B" class="accent-purple-700"> B. <span class="math">2x &minus; 7 = 11</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="radio" name="q-t2q5" value="C" class="accent-purple-700"> C. <span class="math">x&sup2; + 3x</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-purple-100 hover:bg-purple-50/40 cursor-pointer"><input type="radio" name="q-t2q5" value="D" class="accent-purple-700"> D. <span class="math">5(a + 2)</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t2q5', 'B', 'Correct! An equation has an equals sign (=).')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t2q5')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t2q5" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>B (<span class="math">2x &minus; 7 = 11</span>)</b>.</div>
+          <div id="fb-t2q5" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+      </div>
+
+      <div class="bg-purple-50 border border-purple-200 rounded-2xl p-5">
+        <span id="status-mod-2" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-purple-100 text-purple-900 mb-2">Module 2 progress: 0 / 5</span>
+        <h3 class="font-extrabold text-purple-950 text-base">End-of-Topic 2 Feedback</h3>
+        <ul class="list-disc ml-5 mt-1.5 text-sm text-slate-700 space-y-1">
+          <li><b>Dropped a minus sign?</b> Always circle the sign together with the number right after it.</li>
+          <li><b>Invisible 1:</b> A lone <span class="math">a</span> has coefficient <span class="math">1</span>, and <span class="math">&minus;a</span> has coefficient <span class="math">&minus;1</span>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 3: TRANSLATING WORDS ==================== -->
+    <section id="module-3" class="lesson-module hidden page-fade space-y-5">
+      <div class="bg-white border border-teal-200 rounded-3xl p-6 shadow-xs space-y-4">
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-teal-100 text-teal-800 px-3 py-1 rounded-full">
+          Module 3 &middot; Traduire un &eacute;nonc&eacute;
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-indigo-950">Translating Words &amp; Calculation Programs</h2>
+
+        <div class="overflow-x-auto rounded-2xl border border-teal-200">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead class="bg-teal-50 text-teal-900">
+              <tr>
+                <th class="p-3 border-b border-teal-200">Operation</th>
+                <th class="p-3 border-b border-teal-200">Key Words</th>
+                <th class="p-3 border-b border-teal-200">Example</th>
+                <th class="p-3 border-b border-teal-200">Algebra</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-teal-100">
+              <tr><td class="p-3 font-medium">Addition (+)</td><td class="p-3">sum, plus, more than, increased by</td><td class="p-3">A number increased by 9</td><td class="p-3 math text-teal-700">x + 9</td></tr>
+              <tr class="bg-teal-50/30"><td class="p-3 font-medium">Subtraction (&minus;)</td><td class="p-3">difference, minus, less than, decreased by</td><td class="p-3">Seven less than a number</td><td class="p-3 math text-teal-700">x &minus; 7</td></tr>
+              <tr><td class="p-3 font-medium">Multiplication (&times;)</td><td class="p-3">product, times, twice, triple</td><td class="p-3">Twice a number</td><td class="p-3 math text-teal-700">2x</td></tr>
+              <tr class="bg-teal-50/30"><td class="p-3 font-medium">Powers</td><td class="p-3">squared (&sup2;), cubed (&sup3;)</td><td class="p-3">Square of a number</td><td class="p-3 math text-teal-700">x&sup2;</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-teal-50/70 border-l-4 border-teal-600 rounded-2xl p-4 text-sm space-y-1.5">
+          <div class="font-extrabold text-teal-900 mb-1">Worked Examples (4 Examples)</div>
+          <div>1. &ldquo;Five less than <span class="math">x</span>&rdquo; = <b><span class="math">x &minus; 5</span></b> <span class="text-slate-500">(NOT 5 &minus; x)</span></div>
+          <div>2. &ldquo;Triple a number plus 4&rdquo; = <b><span class="math">3x + 4</span></b></div>
+          <div>3. &ldquo;Choose <span class="math">n</span> &rarr; Add 5 &rarr; Multiply result by 3&rdquo; = <b><span class="math">3(n + 5)</span></b></div>
+          <div>4. &ldquo;The square of a number minus 2&rdquo; = <b><span class="math">x&sup2; &minus; 2</span></b></div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t3q1" data-module="3">
+          <span class="text-xs font-bold uppercase text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">Topic 3 &middot; Check 1 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Choose an expression for &ldquo;a number increased by 9&rdquo;:</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q1" value="A" class="accent-teal-600"> A. <span class="math">9x</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q1" value="B" class="accent-teal-600"> B. <span class="math">x &minus; 9</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q1" value="C" class="accent-teal-600"> C. <span class="math">x + 9</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q1" value="D" class="accent-teal-600"> D. <span class="math">9 &minus; x</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t3q1', 'C', 'Correct! Increased by 9 means + 9.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t3q1')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t3q1" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>C (<span class="math">x + 9</span>)</b>.</div>
+          <div id="fb-t3q1" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t3q2" data-module="3">
+          <span class="text-xs font-bold uppercase text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">Topic 3 &middot; Check 2 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Which expression means &ldquo;four times a number decreased by 3&rdquo;?</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q2" value="A" class="accent-teal-600"> A. <span class="math">4 + x &minus; 3</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q2" value="B" class="accent-teal-600"> B. <span class="math">4x &minus; 3</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q2" value="C" class="accent-teal-600"> C. <span class="math">3x &minus; 4</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q2" value="D" class="accent-teal-600"> D. <span class="math">4(x &minus; 3)</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t3q2', 'B', 'Correct! Four times a number is 4x, then subtract 3: 4x − 3.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t3q2')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t3q2" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>B (<span class="math">4x &minus; 3</span>)</b>.</div>
+          <div id="fb-t3q2" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t3q3" data-module="3">
+          <span class="text-xs font-bold uppercase text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">Topic 3 &middot; Check 3 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Choose the algebra for &ldquo;ten more than twice a number&rdquo;:</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q3" value="A" class="accent-teal-600"> A. <span class="math">2(x + 10)</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q3" value="B" class="accent-teal-600"> B. <span class="math">10x + 2</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q3" value="C" class="accent-teal-600"> C. <span class="math">2x + 10</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q3" value="D" class="accent-teal-600"> D. <span class="math">2x &minus; 10</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t3q3', 'C', 'Correct! Twice a number is 2x, plus 10 gives 2x + 10.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t3q3')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t3q3" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>C (<span class="math">2x + 10</span>)</b>.</div>
+          <div id="fb-t3q3" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t3q4" data-module="3">
+          <span class="text-xs font-bold uppercase text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">Topic 3 &middot; Check 4 (Programme de calcul)</span>
+          <h3 class="text-lg font-bold mt-2">Write one expression for this program starting with <span class="math">n</span>:</h3>
+          <div class="mt-2 bg-teal-50 border-l-4 border-teal-600 rounded-xl p-3 text-sm font-semibold text-teal-950">
+            Choose <span class="math">n</span> &rarr; Subtract 2 &rarr; Multiply the result by 5 &rarr; Add 7
+          </div>
+          <input type="text" id="in-t3q4" data-verify="btn-t3q4" placeholder="Write algebraic expression"
+            class="mt-3 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t3q4" onclick="checkExpr('t3q4', ['5(n-2)+7', '(n-2)*5+7', '7+5(n-2)', '5*(n-2)+7'], 'Correct! Parentheses around (n − 2) ensure the whole result is multiplied by 5.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t3q4')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t3q4" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b><span class="math">5(n &minus; 2) + 7</span></b>.</div>
+          <div id="fb-t3q4" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t3q5" data-module="3">
+          <span class="text-xs font-bold uppercase text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full">Topic 3 &middot; Check 5 (Multiple Choice)</span>
+          <h3 class="text-lg font-bold mt-2">Which expression means &ldquo;six less than a number <span class="math">x</span>&rdquo;?</h3>
+          <div class="mt-2 space-y-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q5" value="A" class="accent-teal-600"> A. <span class="math">6 &minus; x</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q5" value="B" class="accent-teal-600"> B. <span class="math">x &minus; 6</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q5" value="C" class="accent-teal-600"> C. <span class="math">x + 6</span></label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-teal-100 hover:bg-teal-50/40 cursor-pointer"><input type="radio" name="q-t3q5" value="D" class="accent-teal-600"> D. <span class="math">6x</span></label>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" onclick="checkRadio('t3q5', 'B', 'Correct! Six less than x is x − 6.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t3q5')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t3q5" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>B (<span class="math">x &minus; 6</span>)</b>.</div>
+          <div id="fb-t3q5" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+      </div>
+
+      <div class="bg-teal-50 border border-teal-200 rounded-2xl p-5">
+        <span id="status-mod-3" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-teal-100 text-teal-800 mb-2">Module 3 progress: 0 / 5</span>
+        <h3 class="font-extrabold text-teal-950 text-base">End-of-Topic 3 Feedback</h3>
+        <ul class="list-disc ml-5 mt-1.5 text-sm text-slate-700 space-y-1">
+          <li><b>Reversed subtraction?</b> Test &ldquo;five less than <span class="math">x</span>&rdquo; with 10: <span class="math">10 &minus; 5 = 5</span>, so <span class="math">x &minus; 5</span>.</li>
+          <li><b>Forgot parentheses?</b> Whenever a step multiplies a previous <i>result</i>, wrap it in parentheses first.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 4: EVALUATING EXPRESSIONS ==================== -->
+    <section id="module-4" class="lesson-module hidden page-fade space-y-5">
+      <div class="bg-white border border-amber-200 rounded-3xl p-6 shadow-xs space-y-4">
+        <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+          Module 4 &middot; Calculer la valeur d'une expression
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-indigo-950">Evaluating Expressions by Substitution</h2>
+        <ol class="list-decimal ml-5 text-sm sm:text-base text-slate-700 space-y-1">
+          <li><b>Restore hidden &times; signs</b> (<span class="math">3a</span> &rarr; <span class="math">3 &times; a</span>).</li>
+          <li><b>Substitute using parentheses</b>, especially for negative numbers and powers.</li>
+          <li><b>Calculate</b> using order of operations.</li>
+        </ol>
+
+        <div class="bg-amber-50/70 border-l-4 border-amber-500 rounded-2xl p-4 text-sm space-y-2">
+          <div class="font-extrabold text-amber-900">Worked Examples (5 Examples)</div>
+          <div>1. <span class="math">3a &minus; 4</span> for <span class="math">a = 6</span> &rarr; <span class="math">3(6) &minus; 4 = <b>14</b></span></div>
+          <div>2. <span class="math">2x + 3y</span> for <span class="math">x = 4, y = &minus;2</span> &rarr; <span class="math">2(4) + 3(&minus;2) = 8 &minus; 6 = <b>2</b></span></div>
+          <div>3. <span class="math">x&sup2; + 4</span> for <span class="math">x = &minus;5</span> &rarr; <span class="math">(&minus;5)&sup2; + 4 = 25 + 4 = <b>29</b></span> <span class="text-rose-700 font-semibold">(NOT &minus;21!)</span></div>
+          <div>4. <span class="math">&minus;2x + 7</span> for <span class="math">x = &minus;3</span> &rarr; <span class="math">(&minus;2)(&minus;3) + 7 = 6 + 7 = <b>13</b></span></div>
+          <div>5. <span class="math">3x&sup2; &minus; 5</span> for <span class="math">x = 2</span> &rarr; <span class="math">3(4) &minus; 5 = 12 &minus; 5 = <b>7</b></span></div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t4q1" data-module="4">
+          <span class="text-xs font-bold uppercase text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Topic 4 &middot; Check 1</span>
+          <h3 class="text-lg font-bold mt-2">Evaluate <span class="math">2x + 3</span> when <span class="math">x = 5</span>.</h3>
+          <input type="text" id="in-t4q1" data-verify="btn-t4q1" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t4q1" onclick="checkNum('t4q1', 13, 'Correct! 2(5) + 3 = 10 + 3 = 13.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t4q1')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t4q1" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>13</b>.</div>
+          <div id="fb-t4q1" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t4q2" data-module="4">
+          <span class="text-xs font-bold uppercase text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Topic 4 &middot; Check 2</span>
+          <h3 class="text-lg font-bold mt-2">Evaluate <span class="math">4a + 3b</span> when <span class="math">a = 2</span> and <span class="math">b = 5</span>.</h3>
+          <input type="text" id="in-t4q2" data-verify="btn-t4q2" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t4q2" onclick="checkNum('t4q2', 23, 'Correct! 4(2) + 3(5) = 8 + 15 = 23.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t4q2')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t4q2" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>23</b>.</div>
+          <div id="fb-t4q2" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t4q3" data-module="4">
+          <span class="text-xs font-bold uppercase text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Topic 4 &middot; Check 3 (Negative value)</span>
+          <h3 class="text-lg font-bold mt-2">Evaluate <span class="math">5x &minus; 11</span> when <span class="math">x = &minus;3</span>.</h3>
+          <input type="text" id="in-t4q3" data-verify="btn-t4q3" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t4q3" onclick="checkNum('t4q3', -26, 'Correct! 5(−3) − 11 = −15 − 11 = −26.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t4q3')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t4q3" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>&minus;26</b>.</div>
+          <div id="fb-t4q3" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t4q4" data-module="4">
+          <span class="text-xs font-bold uppercase text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Topic 4 &middot; Check 4 (Negative squared)</span>
+          <h3 class="text-lg font-bold mt-2">Evaluate <span class="math">x&sup2; + 4</span> when <span class="math">x = &minus;5</span>.</h3>
+          <input type="text" id="in-t4q4" data-verify="btn-t4q4" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t4q4" onclick="checkNum('t4q4', 29, 'Correct! (−5)² + 4 = 25 + 4 = 29.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t4q4')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t4q4" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>29</b>.</div>
+          <div id="fb-t4q4" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+
+        <div class="exercise-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" data-activity="t4q5" data-module="4">
+          <span class="text-xs font-bold uppercase text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Topic 4 &middot; Check 5 (Challenge)</span>
+          <h3 class="text-lg font-bold mt-2">Evaluate <span class="math">2x&sup2; &minus; 3x + 1</span> when <span class="math">x = 3</span>.</h3>
+          <input type="text" id="in-t4q5" data-verify="btn-t4q5" placeholder="Enter value"
+            class="mt-2 w-full max-w-sm px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-base" />
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="btn-t4q5" onclick="checkNum('t4q5', 10, 'Correct! 2(9) − 9 + 1 = 10.')"
+              class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] transition cursor-pointer">Verify</button>
+            <button type="button" onclick="toggleBox('sol-t4q5')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">Show Correction</button>
+          </div>
+          <div id="sol-t4q5" class="hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"><b>Correction:</b> <b>10</b>.</div>
+          <div id="fb-t4q5" class="mt-2 text-sm font-bold min-h-[20px]"></div>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+        <span id="status-mod-4" class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 mb-2">Module 4 progress: 0 / 5</span>
+        <h3 class="font-extrabold text-amber-950 text-base">End-of-Topic 4 Feedback</h3>
+        <ul class="list-disc ml-5 mt-1.5 text-sm text-slate-700 space-y-1">
+          <li><b>Always use parentheses</b> when substituting negative numbers: <span class="math">(&minus;5)&sup2; = +25</span>.</li>
+          <li><b>Exponents before multiplication:</b> <span class="math">2 &times; 3&sup2; = 2 &times; 9 = 18</span>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 5: GRADED HOMEWORK (22 QUESTIONS) ==================== -->
+    <section id="module-5" class="lesson-module hidden page-fade space-y-5">
+      <div class="bg-white border-2 border-emerald-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="border-b border-emerald-100 pb-4">
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+            Module 5 &middot; Devoirs &middot; Graded Homework
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-indigo-950 mt-2">Lesson 1 Homework Submission (22 Questions)</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Fill in your details below, complete all 22 questions without a calculator, and click <b>Submit Homework</b>.
+          </p>
+        </div>
+
+        <div id="hwFormContainer" class="space-y-6">
+          <div class="bg-gradient-to-r from-emerald-50 to-teal-50/70 border border-emerald-200 rounded-2xl p-5 space-y-4">
+            <h3 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">Student Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="studentName" class="block text-xs font-bold text-slate-700 mb-1">Full Name <span class="text-rose-600">*</span></label>
+                <input type="text" id="studentName" placeholder="Enter your full name"
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-200 bg-white focus:border-emerald-600 focus:outline-none text-sm font-medium" />
+                <p id="nameError" class="hidden text-xs font-bold text-rose-600 mt-1">Please enter your full name.</p>
+              </div>
+              <div>
+                <label for="studentClass" class="block text-xs font-bold text-slate-700 mb-1">Class / Group <span class="text-rose-600">*</span></label>
+                <select id="studentClass"
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-emerald-200 bg-white focus:border-emerald-600 focus:outline-none text-sm font-medium">
+                  <option value="4ème A">4&egrave;me A</option>
+                  <option value="4ème B">4&egrave;me B</option>
+                  <option value="4ème C">4&egrave;me C</option>
+                  <option value="Grade 8">Grade 8</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <div class="text-xs font-bold text-slate-700 mb-2">How confident do you feel about Lesson 1? <span class="text-rose-600">*</span></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button type="button" onclick="selectConfidence('Very Confident', this)"
+                  class="confidence-card text-left p-3 rounded-xl border-2 border-emerald-200 bg-white hover:border-[#d81b72] cursor-pointer">
+                  <div class="font-extrabold text-sm text-indigo-950">&#128522; Very Confident</div>
+                  <div class="text-xs text-slate-500">I understand everything well</div>
+                </button>
+                <button type="button" onclick="selectConfidence('Mostly Okay', this)"
+                  class="confidence-card selected text-left p-3 rounded-xl border-2 border-emerald-200 bg-white hover:border-[#d81b72] cursor-pointer">
+                  <div class="font-extrabold text-sm text-indigo-950">&#128578; Mostly Okay</div>
+                  <div class="text-xs text-slate-500">A few parts were tricky</div>
+                </button>
+                <button type="button" onclick="selectConfidence('Need More Help', this)"
+                  class="confidence-card text-left p-3 rounded-xl border-2 border-emerald-200 bg-white hover:border-[#d81b72] cursor-pointer">
+                  <div class="font-extrabold text-sm text-indigo-950">&#129300; Need More Help</div>
+                  <div class="text-xs text-slate-500">I'd like extra review</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="hwQuestionsList" class="space-y-6"></div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <p class="text-xs text-slate-500">Tip: Use <span class="math">^2</span> for squares in text-input questions.</p>
+            <button type="button" id="submitHwBtn" onclick="attemptHomeworkSubmit()"
+              class="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#9b1454] to-[#d81b72] text-white font-extrabold text-sm sm:text-base shadow-md hover:opacity-95 transition cursor-pointer">
+              Submit Homework &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div id="hwConfirmationScreen" class="hidden py-10 px-4 text-center space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl font-black shadow-xs">
+            &#10003;
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black text-indigo-950">Homework Submitted Successfully!</h3>
+          <p id="hwConfirmMessage" class="text-slate-600 max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
+            Your teacher will receive your full analysis report.
+          </p>
+          <div class="pt-3 flex flex-wrap justify-center gap-3">
+            <button type="button" onclick="showFrontPage()"
+              class="px-6 py-2.5 rounded-full bg-indigo-900 text-white font-bold text-sm hover:bg-indigo-800 transition cursor-pointer">
+              &larr; Return to Front Page
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="bottomPageNav" class="no-print flex flex-wrap items-center justify-between gap-3 bg-white border border-pink-100 rounded-2xl p-4 shadow-xs">
+      <button type="button" id="botPrevBtn" onclick="navigateModule(-1)"
+        class="px-4 py-2.5 rounded-full bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 transition cursor-pointer">
+        &larr; Previous Page
+      </button>
+      <button type="button" onclick="showFrontPage()"
+        class="px-4 py-2.5 rounded-full bg-pink-50 text-[#9b1454] font-bold text-sm hover:bg-pink-100 transition cursor-pointer">
+        Front Page Hub
+      </button>
+      <button type="button" id="botNextBtn" onclick="navigateModule(1)"
+        class="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#9b1454] via-[#d81b72] to-[#312e81] text-white font-extrabold text-sm hover:opacity-95 transition shadow-md cursor-pointer">
+        Next Page &rarr;
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TEACHER CONSOLE (WITH LESSON PLAN TAB) ==================== -->
+<div id="teacherConsole" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-20 space-y-6 page-fade no-print">
+  <div class="rounded-3xl bg-gradient-to-r from-[#312e81] via-[#6b1a5c] to-[#9b1454] text-white p-6 sm:p-7 shadow-lg flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-white/15 border border-white/25 px-3 py-1 rounded-full">
+        Teacher Console &middot; Lesson Plan, Roster &amp; Analytics
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-black mt-2">Lesson 1 Teacher Workspace</h1>
+      <p id="sheetsConnectionSummary" class="text-xs sm:text-sm text-pink-100 mt-1">
+        Configure your Google Apps Script URL in Tab 4 to enable automatic Google Sheets delivery.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="exitTeacherMode()"
+        class="px-4 py-2 rounded-xl bg-white text-indigo-950 font-extrabold text-xs hover:bg-pink-50 transition cursor-pointer">
+        &larr; Back to Student Mode
+      </button>
+    </div>
+  </div>
+
+  <!-- 5 Teacher Tabs (Includes Lesson Plan) -->
+  <div class="flex flex-wrap gap-2 border-b border-pink-100 pb-3">
+    <button type="button" onclick="switchTeacherTab('roster')" id="tabBtn-roster"
+      class="px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-[#9b1454] text-white cursor-pointer">
+      1. Roster &amp; Submissions
+    </button>
+    <button type="button" onclick="switchTeacherTab('analysis')" id="tabBtn-analysis"
+      class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-indigo-950 border border-pink-200 hover:bg-pink-50 cursor-pointer">
+      2. Class Analysis &amp; Focus Topics
+    </button>
+    <button type="button" onclick="switchTeacherTab('lessonplan')" id="tabBtn-lessonplan"
+      class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-indigo-950 border border-pink-200 hover:bg-pink-50 cursor-pointer">
+      3. Lesson Plan (Unit &amp; Periods)
+    </button>
+    <button type="button" onclick="switchTeacherTab('sheets')" id="tabBtn-sheets"
+      class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-indigo-950 border border-pink-200 hover:bg-pink-50 cursor-pointer">
+      4. Google Sheets Setup
+    </button>
+    <button type="button" onclick="switchTeacherTab('tools')" id="tabBtn-tools"
+      class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-indigo-950 border border-pink-200 hover:bg-pink-50 cursor-pointer">
+      5. Demo &amp; Export Tools
+    </button>
+  </div>
+
+  <!-- TAB 1: ROSTER & SUBMISSIONS -->
+  <section id="teacherTab-roster" class="bg-white border border-pink-100 rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-extrabold text-indigo-950">Student Roster &amp; Submissions</h2>
+        <p class="text-xs text-slate-500">Inspect every student's full analysis or print a clean Report Card.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="text" id="searchStudentInput" oninput="renderTeacherConsole()" placeholder="Search student..."
+          class="px-3.5 py-2 text-sm border border-pink-200 rounded-xl focus:outline-none focus:border-[#d81b72]" />
+        <select id="filterClassSelect" onchange="renderTeacherConsole()"
+          class="px-3 py-2 text-sm border border-pink-200 rounded-xl bg-white focus:outline-none focus:border-[#d81b72]">
+          <option value="ALL">All Classes</option>
+          <option value="4ème A">4&egrave;me A</option>
+          <option value="4ème B">4&egrave;me B</option>
+          <option value="4ème C">4&egrave;me C</option>
+          <option value="Grade 8">Grade 8</option>
+        </select>
+        <select id="filterMasterySelect" onchange="renderTeacherConsole()"
+          class="px-3 py-2 text-sm border border-pink-200 rounded-xl bg-white focus:outline-none focus:border-[#d81b72]">
+          <option value="ALL">All Mastery</option>
+          <option value="Mastery">Mastery (&ge;85%)</option>
+          <option value="Proficient">Proficient (70&ndash;84%)</option>
+          <option value="Developing">Developing (50&ndash;69%)</option>
+          <option value="Needs Support">Needs Support (&lt;50%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead class="bg-pink-50/80 text-indigo-950 text-xs uppercase tracking-wider">
+          <tr>
+            <th class="py-3 px-3">Student</th>
+            <th class="py-3 px-2.5">Class</th>
+            <th class="py-3 px-2.5">Confidence</th>
+            <th class="py-3 px-2.5">Time</th>
+            <th class="py-3 px-2.5">Score</th>
+            <th class="py-3 px-2.5">Mastery</th>
+            <th class="py-3 px-2.5">Sheets Sync</th>
+            <th class="py-3 px-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rosterTableBody" class="divide-y divide-slate-100 bg-white">
+          <tr><td colspan="8" class="py-10 text-center text-slate-400">No submissions yet. Use Tab 5 to load demo data or submit in Student Mode.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: CLASS ANALYSIS & FOCUS TOPICS -->
+  <section id="teacherTab-analysis" class="hidden space-y-5">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-xs">
+        <div class="text-xs font-bold text-slate-500 uppercase">Total Students</div>
+        <div id="kpiTotal" class="text-3xl font-black text-indigo-950 mt-1">0</div>
+      </div>
+      <div class="bg-white border border-pink-100 rounded-2xl p-4 shadow-xs">
+        <div class="text-xs font-bold text-[#9b1454] uppercase">Class Average</div>
+        <div id="kpiAvg" class="text-3xl font-black text-[#9b1454] mt-1">--%</div>
+      </div>
+      <div class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-xs">
+        <div class="text-xs font-bold text-emerald-700 uppercase">Mastered (&ge;85%)</div>
+        <div id="kpiMastered" class="text-3xl font-black text-emerald-700 mt-1">0</div>
+      </div>
+      <div class="bg-white border border-rose-100 rounded-2xl p-4 shadow-xs">
+        <div class="text-xs font-bold text-rose-700 uppercase">Needs Support</div>
+        <div id="kpiSupport" class="text-3xl font-black text-rose-700 mt-1">0</div>
+      </div>
+      <div class="bg-white border border-indigo-100 rounded-2xl p-4 shadow-xs col-span-2 lg:col-span-1">
+        <div class="text-xs font-bold text-indigo-700 uppercase">Avg Time</div>
+        <div id="kpiAvgTime" class="text-3xl font-black text-indigo-950 mt-1">--m</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="bg-white border border-pink-100 rounded-3xl p-6 shadow-xs space-y-4">
+        <h2 class="text-lg font-extrabold text-indigo-950">Section-by-Section Mastery (A&ndash;D)</h2>
+        <div id="classSectionBars" class="space-y-4 text-sm">
+          <p class="text-xs text-slate-500">No submissions yet.</p>
+        </div>
+      </div>
+      <div class="bg-white border border-rose-100 rounded-3xl p-6 shadow-xs space-y-4">
+        <h2 class="text-lg font-extrabold text-rose-900">&#9888;&#65039; Most-Missed Questions</h2>
+        <div id="mostMissedList" class="space-y-3 text-sm">
+          <p class="text-xs text-slate-500">No submissions yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white border border-amber-200 rounded-3xl p-6 shadow-xs space-y-4">
+      <h2 class="text-lg font-extrabold text-indigo-950">Smart Teaching Focus Recommendations</h2>
+      <div id="focusSuggestionsList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <p class="text-xs text-slate-500">No submissions yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LESSON PLAN -->
+  <section id="teacherTab-lessonplan" class="hidden space-y-6">
+    <div class="bg-white border border-indigo-200 rounded-3xl p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">
+            Overall Unit Plan &middot; 4&egrave;me / Grade 8
+          </span>
+          <h2 class="text-2xl font-black text-indigo-950 mt-2">Lesson 1: Introduction to Algebraic Calculations</h2>
+        </div>
+        <button type="button" onclick="window.print()"
+          class="px-4 py-2 rounded-full bg-indigo-900 text-white font-bold text-xs hover:bg-indigo-800 transition cursor-pointer">
+          &#128424; Print Lesson Plan
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-1">
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-indigo-700">Pacing</div>
+          <div class="text-xl font-black text-indigo-950 mt-1">5 Periods (1h each)</div>
+          <p class="text-xs text-slate-600 mt-1">Structured across 5 sequential one-hour class sessions.</p>
+        </div>
+        <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-[#9b1454]">Core Objectives</div>
+          <div class="text-sm font-bold text-indigo-950 mt-1">Notation, Vocabulary, Translation &amp; Substitution</div>
+          <p class="text-xs text-slate-600 mt-1">Build fluency with algebraic conventions and negative values.</p>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-amber-800">Key Pitfalls Addressed</div>
+          <div class="text-sm font-bold text-indigo-950 mt-1">Signs, Squares &amp; Subtraction Order</div>
+          <p class="text-xs text-slate-600 mt-1">Prevent <span class="math">(&minus;5)&sup2;</span> and <span class="math">x &minus; 7</span> misconceptions.</p>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+          <div class="text-xs font-extrabold uppercase text-emerald-800">Summative Check</div>
+          <div class="text-xl font-black text-emerald-900 mt-1">22-Question Homework</div>
+          <p class="text-xs text-slate-600 mt-1">Covers Sections A&ndash;D with automated roster &amp; mastery tracking.</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm text-slate-700 space-y-1.5">
+        <div class="font-extrabold text-indigo-950">Unit Pacing Overview</div>
+        <p>
+          This unit is paced across <b>5 one-hour periods</b> so students do not rush through signed arithmetic or word-to-algebra translation. Each period balances brief guided instruction, worked examples, interactive checks, and targeted error correction.
+        </p>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <h3 class="text-lg font-black text-indigo-950">Period-by-Period Detailed Plan (60 Minutes per Period)</h3>
+
+      <div class="bg-white border border-indigo-200 rounded-3xl p-5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full">Period 1 (60 min) &middot; Module 0</span>
+          <span class="text-xs font-bold text-slate-500">Focus: Prior Knowledge Warm-Up &amp; Signed Arithmetic</span>
+        </div>
+        <h4 class="text-base font-extrabold text-indigo-950">Order of Operations, Signed Numbers &amp; Negative Squares</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="bg-indigo-50/50 rounded-2xl p-3.5 border border-indigo-100">
+            <div class="font-extrabold text-indigo-900 mb-1">0&ndash;15 min: Diagnostic &amp; Recall</div>
+            <p class="text-slate-700">Review order of operations (parentheses, powers, multiplication/division, addition/subtraction) and signed number sign rules.</p>
+          </div>
+          <div class="bg-pink-50/40 rounded-2xl p-3.5 border border-pink-100">
+            <div class="font-extrabold text-[#9b1454] mb-1">15&ndash;40 min: Guided Practice</div>
+            <p class="text-slate-700">Contrast <span class="math">(&minus;3)&sup2; = 9</span> vs <span class="math">&minus;3&sup2; = &minus;9</span> on the board and have students complete Warm-Ups 1&ndash;4.</p>
+          </div>
+          <div class="bg-emerald-50/50 rounded-2xl p-3.5 border border-emerald-100">
+            <div class="font-extrabold text-emerald-900 mb-1">40&ndash;60 min: Debrief &amp; Check</div>
+            <p class="text-slate-700">Discuss common sign slip-ups and confirm readiness before introducing algebraic letters.</p>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-indigo-950">Board Examples &amp; Sample Questions (with Answers)</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-3 border border-indigo-100">
+              <div class="font-bold text-indigo-800 mb-1">Worked Examples</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li><span class="math">3 + 4 &times; 5 = 3 + 20 = <b>23</b></span></li>
+                <li><span class="math">(&minus;4)&sup2; = <b>16</b></span> vs <span class="math">&minus;4&sup2; = <b>&minus;16</b></span></li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-1">Sample Questions &amp; Answers</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li>Q: <span class="math">(&minus;5) &times; (&minus;3) &minus; 8</span> &rarr; <b>7</b></li>
+                <li>Q: <span class="math">20 &minus; 3 &times; 6 + (&minus;2)</span> &rarr; <b>0</b></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-pink-200 rounded-3xl p-5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase bg-pink-100 text-[#9b1454] px-3 py-1 rounded-full">Period 2 (60 min) &middot; Module 1</span>
+          <span class="text-xs font-bold text-slate-500">Focus: Algebraic Writing Conventions</span>
+        </div>
+        <h4 class="text-base font-extrabold text-indigo-950">Omitting &times;, Invisible 1, Alphabetical Order &amp; Powers vs. Multiples</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="bg-pink-50/50 rounded-2xl p-3.5 border border-pink-100">
+            <div class="font-extrabold text-[#9b1454] mb-1">0&ndash;20 min: Convention Rules</div>
+            <p class="text-slate-700">Teach when to omit &times; (number &times; letter, letter &times; letter, factor &times; parentheses) and why &times; stays between plain numbers (<span class="math">4 &times; 7 = 28</span>).</p>
+          </div>
+          <div class="bg-amber-50/50 rounded-2xl p-3.5 border border-amber-100">
+            <div class="font-extrabold text-amber-900 mb-1">20&ndash;45 min: 6 Worked Examples &amp; Checks</div>
+            <p class="text-slate-700">Walk through all 6 worked examples, highlighting <span class="math">x + x = 2x</span> vs <span class="math">x &times; x = x&sup2;</span>, then run Checks 1&ndash;5.</p>
+          </div>
+          <div class="bg-emerald-50/50 rounded-2xl p-3.5 border border-emerald-100">
+            <div class="font-extrabold text-emerald-900 mb-1">45&ndash;60 min: Error Spotter</div>
+            <p class="text-slate-700">Have pairs fix intentionally flawed expressions (<span class="math">x3</span>, <span class="math">1y</span>, <span class="math">35</span> for <span class="math">3 &times; 5</span>).</p>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-indigo-950">Board Examples &amp; Sample Questions (with Answers)</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-3 border border-pink-100">
+              <div class="font-bold text-[#9b1454] mb-1">Worked Examples</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li><span class="math">7 &times; a + 1 &times; b = <b>7a + b</b></span></li>
+                <li><span class="math">y &times; y + 5 &times; 2 = <b>y&sup2; + 10</b></span></li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-1">Sample Questions &amp; Answers</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li>Q: Simplify <span class="math">b &times; a &times; 4</span> &rarr; <b>4ab</b></li>
+                <li>Q: <span class="math">x + x + x</span> &rarr; <b>3x</b> (not <span class="math">x&sup3;</span>)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-purple-200 rounded-3xl p-5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase bg-purple-100 text-purple-800 px-3 py-1 rounded-full">Period 3 (60 min) &middot; Module 2</span>
+          <span class="text-xs font-bold text-slate-500">Focus: Algebraic Vocabulary &amp; Structure</span>
+        </div>
+        <h4 class="text-base font-extrabold text-indigo-950">Variables, Signed Coefficients, Constants &amp; Expressions vs. Equations</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="bg-purple-50/50 rounded-2xl p-3.5 border border-purple-100">
+            <div class="font-extrabold text-purple-900 mb-1">0&ndash;20 min: Vocabulary &amp; Sign Rule</div>
+            <p class="text-slate-700">Define variable, coefficient, constant term, and equation (<span class="math">=</span>). Stress keeping the minus sign attached to each term.</p>
+          </div>
+          <div class="bg-pink-50/40 rounded-2xl p-3.5 border border-pink-100">
+            <div class="font-extrabold text-[#9b1454] mb-1">20&ndash;45 min: Examples &amp; Checks 1&ndash;5</div>
+            <p class="text-slate-700">Analyze the 4 worked examples and guide students through Checks 1&ndash;5, especially <span class="math">&minus;a + 9</span> (coefficient <span class="math">&minus;1</span>).</p>
+          </div>
+          <div class="bg-emerald-50/50 rounded-2xl p-3.5 border border-emerald-100">
+            <div class="font-extrabold text-emerald-900 mb-1">45&ndash;60 min: Quick Exit Ticket</div>
+            <p class="text-slate-700">Students write one expression and one equation and label their parts.</p>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-indigo-950">Board Examples &amp; Sample Questions (with Answers)</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-3 border border-purple-100">
+              <div class="font-bold text-purple-800 mb-1">Worked Examples</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li>In <span class="math">7x &minus; 12</span>: coeff = <b>7</b>, const = <b>&minus;12</b></li>
+                <li><span class="math">2x &minus; 7 = 11</span> is an <b>equation</b></li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-1">Sample Questions &amp; Answers</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li>Q: Coeff of <span class="math">&minus;4m</span> &rarr; <b>&minus;4</b></li>
+                <li>Q: Coeff of <span class="math">a</span> in <span class="math">&minus;a + 9</span> &rarr; <b>&minus;1</b></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-teal-200 rounded-3xl p-5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase bg-teal-100 text-teal-800 px-3 py-1 rounded-full">Period 4 (60 min) &middot; Module 3</span>
+          <span class="text-xs font-bold text-slate-500">Focus: Translating Words &amp; Calculation Programs</span>
+        </div>
+        <h4 class="text-base font-extrabold text-indigo-950">Key Words, Subtraction Order &amp; Step-by-Step Programs</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="bg-teal-50/50 rounded-2xl p-3.5 border border-teal-100">
+            <div class="font-extrabold text-teal-900 mb-1">0&ndash;20 min: Keyword &amp; Order Trap</div>
+            <p class="text-slate-700">Use the keyword table and test &ldquo;less than&rdquo; with concrete numbers so students write <span class="math">x &minus; 6</span> instead of <span class="math">6 &minus; x</span>.</p>
+          </div>
+          <div class="bg-amber-50/50 rounded-2xl p-3.5 border border-amber-100">
+            <div class="font-extrabold text-amber-900 mb-1">20&ndash;45 min: Programs &amp; Checks 1&ndash;5</div>
+            <p class="text-slate-700">Model <i>programmes de calcul</i> requiring parentheses around intermediate results, then complete Checks 1&ndash;5.</p>
+          </div>
+          <div class="bg-emerald-50/50 rounded-2xl p-3.5 border border-emerald-100">
+            <div class="font-extrabold text-emerald-900 mb-1">45&ndash;60 min: Reverse Translation</div>
+            <p class="text-slate-700">Students read an algebraic expression aloud as a calculation program.</p>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-indigo-950">Board Examples &amp; Sample Questions (with Answers)</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-3 border border-teal-100">
+              <div class="font-bold text-teal-800 mb-1">Worked Examples</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li>&ldquo;Five less than <span class="math">x</span>&rdquo; &rarr; <b><span class="math">x &minus; 5</span></b></li>
+                <li><span class="math">n &rarr; +5 &rarr; &times;3</span> &rarr; <b><span class="math">3(n + 5)</span></b></li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-1">Sample Questions &amp; Answers</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li>Q: &ldquo;Ten more than twice <span class="math">x</span>&rdquo; &rarr; <b>2x + 10</b></li>
+                <li>Q: <span class="math">n &rarr; &minus;2 &rarr; &times;5 &rarr; +7</span> &rarr; <b>5(n &minus; 2) + 7</b></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-amber-200 rounded-3xl p-5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase bg-amber-100 text-amber-800 px-3 py-1 rounded-full">Period 5 (60 min) &middot; Module 4 &amp; Module 5</span>
+          <span class="text-xs font-bold text-slate-500">Focus: Substitution, Evaluation &amp; 22-Question Homework</span>
+        </div>
+        <h4 class="text-base font-extrabold text-indigo-950">3-Step Substitution Method, Negative Powers &amp; Graded Assessment</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="bg-amber-50/60 rounded-2xl p-3.5 border border-amber-100">
+            <div class="font-extrabold text-amber-900 mb-1">0&ndash;25 min: Substitution &amp; Checks</div>
+            <p class="text-slate-700">Teach the 3-step substitution method (restore &times;, substitute with parentheses, compute) across the 5 worked examples and Checks 1&ndash;5.</p>
+          </div>
+          <div class="bg-indigo-50/50 rounded-2xl p-3.5 border border-indigo-100">
+            <div class="font-extrabold text-indigo-900 mb-1">25&ndash;50 min: Graded Homework (22 Qs)</div>
+            <p class="text-slate-700">Students complete the 22-question homework across Sections A&ndash;D without a calculator and submit.</p>
+          </div>
+          <div class="bg-emerald-50/50 rounded-2xl p-3.5 border border-emerald-100">
+            <div class="font-extrabold text-emerald-900 mb-1">50&ndash;60 min: Review &amp; Next Steps</div>
+            <p class="text-slate-700">Check the Roster &amp; Class Analysis tabs to identify weak sections and plan targeted remediation.</p>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-indigo-950">Board Examples &amp; Sample Questions (with Answers)</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-3 border border-amber-100">
+              <div class="font-bold text-amber-800 mb-1">Worked Examples</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li><span class="math">x&sup2; + 4</span> for <span class="math">x = &minus;5</span> &rarr; <b>29</b></li>
+                <li><span class="math">2x + 3y</span> for <span class="math">4, &minus;2</span> &rarr; <b>2</b></li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+              <div class="font-bold text-emerald-800 mb-1">Sample Questions &amp; Answers</div>
+              <ul class="list-disc ml-4 space-y-1 text-slate-700">
+                <li>Q: <span class="math">5x &minus; 11</span> at <span class="math">x = &minus;3</span> &rarr; <b>&minus;26</b></li>
+                <li>Q: If <span class="math">4x &minus; 5 = 19</span>, find <span class="math">x</span> &rarr; <b>6</b></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: GOOGLE SHEETS SETUP -->
+  <section id="teacherTab-sheets" class="hidden space-y-5">
+    <div class="bg-white border border-pink-200 rounded-3xl p-6 shadow-xs space-y-4">
+      <h2 class="text-lg font-extrabold text-indigo-950">Google Sheets &amp; Teacher Email Settings</h2>
+      <p class="text-xs sm:text-sm text-slate-600">
+        Save your Google Apps Script Web App URL below, then click <b>Download Pre-Configured Student HTML</b> so students can submit directly without extra setup.
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="md:col-span-3">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+          <input type="url" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Teacher Email</label>
+          <input type="email" id="cfgTeacherEmail" placeholder="teacher@school.edu"
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-sm" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Teacher / Class Name</label>
+          <input type="text" id="cfgTeacherName" placeholder="e.g. 4ème Math"
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-pink-100 focus:border-[#d81b72] focus:outline-none text-sm" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5 pt-2">
+        <button type="button" onclick="saveSheetsConfig()"
+          class="px-5 py-2.5 rounded-full bg-[#9b1454] text-white font-bold text-xs sm:text-sm hover:bg-[#d81b72] transition cursor-pointer">
+          Save Settings
+        </button>
+        <button type="button" onclick="testSheetsConnection()"
+          class="px-5 py-2.5 rounded-full bg-indigo-900 text-white font-bold text-xs sm:text-sm hover:bg-indigo-800 transition cursor-pointer">
+          Test Connection
+        </button>
+        <button type="button" onclick="syncAllPendingToSheets()"
+          class="px-5 py-2.5 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm hover:bg-emerald-700 transition cursor-pointer">
+          Sync All Local Submissions
+        </button>
+        <button type="button" onclick="downloadPreConfiguredHTML()"
+          class="px-5 py-2.5 rounded-full bg-amber-500 text-indigo-950 font-extrabold text-xs sm:text-sm hover:bg-amber-400 transition shadow-xs cursor-pointer">
+          &#11015; Download Pre-Configured Student HTML
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white border border-indigo-100 rounded-3xl p-6 shadow-xs space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-extrabold text-indigo-950">Google Apps Script (Code.gs)</h3>
+          <p class="text-xs text-slate-500">Logs submissions to <b>Roster &amp; Submissions</b> in your Google Sheet.</p>
+        </div>
+        <button type="button" onclick="copyAppsScript()"
+          class="px-4 py-2 rounded-full bg-indigo-900 text-white font-bold text-xs hover:bg-indigo-800 transition cursor-pointer">
+          &#128203; Copy Apps Script
+        </button>
+      </div>
+      <pre id="appsScriptCode" class="bg-slate-900 text-emerald-300 text-xs p-4 rounded-2xl overflow-x-auto max-h-80 leading-relaxed"></pre>
+    </div>
+  </section>
+
+  <!-- TAB 5: DEMO & EXPORT TOOLS -->
+  <section id="teacherTab-tools" class="hidden bg-white border border-pink-100 rounded-3xl p-6 shadow-xs space-y-5">
+    <div>
+      <h2 class="text-lg font-extrabold text-indigo-950">Demo &amp; Export Tools</h2>
+      <p class="text-xs sm:text-sm text-slate-600">Preview the roster &amp; analysis with sample 4&egrave;me students, export CSV spreadsheets, or reset local data.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <button type="button" onclick="loadSampleDemoData()"
+        class="p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/60 hover:bg-amber-100/60 text-left transition cursor-pointer">
+        <div class="font-extrabold text-amber-900 text-sm">&#10024; Load Sample Demo Data (5 Students)</div>
+        <div class="text-xs text-slate-600 mt-1">Populates 5 realistic 4&egrave;me students so you can preview the Roster, Class Analysis, and Reports.</div>
+      </button>
+
+      <button type="button" onclick="exportClassCSV()"
+        class="p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/60 text-left transition cursor-pointer">
+        <div class="font-extrabold text-emerald-900 text-sm">&#11015; Export Roster to CSV</div>
+        <div class="text-xs text-slate-600 mt-1">Downloads a spreadsheet compatible with Excel and Google Sheets.</div>
+      </button>
+
+      <button type="button" onclick="openModal('clearConfirmModal')"
+        class="p-5 rounded-2xl border-2 border-rose-200 bg-rose-50/60 hover:bg-rose-100/60 text-left transition cursor-pointer">
+        <div class="font-extrabold text-rose-900 text-sm">&#128465; Clear All Local Submissions</div>
+        <div class="text-xs text-slate-600 mt-1">Removes all locally stored submissions from this browser.</div>
+      </button>
+
+      <button type="button" onclick="exitTeacherMode()"
+        class="p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100/60 text-left transition cursor-pointer">
+        <div class="font-extrabold text-indigo-950 text-sm">&larr; Back to Student Mode</div>
+        <div class="text-xs text-slate-600 mt-1">Return to the student Front Page Hub.</div>
+      </button>
+    </div>
+  </section>
+</div>
+
+<div id="printReportArea" class="hidden p-8 max-w-3xl mx-auto bg-white text-slate-900"></div>
+
+<!-- MODALS -->
+<div id="passcodeModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-indigo-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl border border-pink-200 max-w-md w-full p-6 shadow-2xl">
+    <h3 class="text-lg font-extrabold text-indigo-950">Enter Teacher Console</h3>
+    <p class="text-sm text-slate-600 mt-1">Enter the 4-digit passcode (default: <b>4321</b>) to open the Teacher Console.</p>
+    <input type="password" id="passcodeInput" maxlength="8" placeholder="Passcode"
+      class="mt-3 w-full px-4 py-2.5 rounded-xl border-2 border-pink-200 focus:border-[#d81b72] focus:outline-none text-base" />
+    <div id="passcodeError" class="text-xs font-bold text-rose-600 min-h-[18px] mt-1.5"></div>
+    <div class="mt-3 flex gap-2 justify-end">
+      <button type="button" onclick="closeModal('passcodeModal')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">Cancel</button>
+      <button type="button" onclick="submitPasscode()" class="px-5 py-2 rounded-full bg-[#9b1454] text-white font-bold text-sm hover:bg-[#d81b72] cursor-pointer">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<div id="blankHwModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-indigo-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl border border-amber-200 max-w-md w-full p-6 shadow-2xl">
+    <h3 class="text-lg font-extrabold text-amber-800">Unanswered Questions</h3>
+    <p id="blankHwMsg" class="text-sm text-slate-600 mt-1.5"></p>
+    <div class="mt-4 flex gap-2 justify-end">
+      <button type="button" onclick="closeModal('blankHwModal')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">Go Back</button>
+      <button type="button" onclick="closeModal('blankHwModal'); finalizeHomeworkSubmission();" class="px-5 py-2 rounded-full bg-emerald-600 text-white font-bold text-sm cursor-pointer">Submit Anyway</button>
+    </div>
+  </div>
+</div>
+
+<div id="clearConfirmModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-indigo-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl border border-rose-200 max-w-md w-full p-6 shadow-2xl">
+    <h3 class="text-lg font-extrabold text-rose-800">Clear All Local Submissions?</h3>
+    <p class="text-sm text-slate-600 mt-1.5">This will remove all locally saved student submissions from this browser. Submissions already synced to Google Sheets will remain safe in your Sheet.</p>
+    <div class="mt-4 flex gap-2 justify-end">
+      <button type="button" onclick="closeModal('clearConfirmModal')" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">Cancel</button>
+      <button type="button" onclick="clearAllSubmissionsConfirmed()" class="px-5 py-2 rounded-full bg-rose-600 text-white font-bold text-sm cursor-pointer">Yes, Clear All</button>
+    </div>
+  </div>
+</div>
+
+<div id="studentDetailModal" class="modal-backdrop hidden fixed inset-0 z-50 bg-indigo-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+  <div class="bg-white rounded-3xl border border-pink-200 max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 sticky top-0 bg-white z-10">
+      <div>
+        <h3 id="detailStudentTitle" class="text-lg font-extrabold text-indigo-950">Student Analysis</h3>
+        <p id="detailStudentMeta" class="text-xs text-slate-500"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="printCurrentParentReport()"
+          class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">&#128424; Print Report</button>
+        <button type="button" onclick="closeModal('studentDetailModal')"
+          class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">&times;</button>
+      </div>
+    </div>
+    <div id="detailSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    <div id="detailSectionBars" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5"></div>
+    <div id="detailFocusBox" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-950"></div>
+    <div id="studentDetailBody" class="space-y-3"></div>
+  </div>
+</div>
+
+<script>
+  const PRECONFIG = {
+    scriptUrl: "",
+    teacherEmail: "",
+    teacherName: "4ème / Grade 8 Mathematics"
+  };
+
+  const STORAGE_KEYS = {
+    submissions: "alg_l1_submissions_v5",
+    config: "alg_l1_config_v5"
+  };
+
+  const TEACHER_PASSCODE = "4321";
+
+  const HW_SECTIONS = {
+    A: {
+      title: "Section A: Writing Conventions & Vocabulary (6 pts)",
+      short: "Conventions & Vocabulary",
+      suggestion: "Review omitting ×, invisible 1, and identifying coefficients with their signs."
+    },
+    B: {
+      title: "Section B: Translating Words & Programs (5 pts)",
+      short: "Translating Words",
+      suggestion: "Practice subtraction word order ('less than') and parentheses in calculation programs."
+    },
+    C: {
+      title: "Section C: Geometry & Substitution (6 pts)",
+      short: "Geometry & Substitution",
+      suggestion: "Distinguish area from perimeter and use parentheses when substituting negatives."
+    },
+    D: {
+      title: "Section D: Advanced & Challenge (5 pts)",
+      short: "Negative Squares & Reasoning",
+      suggestion: "Practice negative squares ((−3)² = +9) and multi-step reverse reasoning."
+    }
+  };
+
+  const HW_QUESTIONS = [
+    { id: 1, type: "mcq", section: "A", prompt: 'Simplify: <span class="math">9 &times; x &minus; 1 &times; y</span>', options: ["9x − 1y", "9x − y", "x9 − y", "9xy"], accepted: ["9x − y"], displayAnswer: "9x − y" },
+    { id: 2, type: "mcq", section: "A", prompt: 'Simplify: <span class="math">b &times; b + 4 &times; b</span>', options: ["2b + 4b", "b² + 4b", "b² + b4", "6b"], accepted: ["b² + 4b"], displayAnswer: "b² + 4b" },
+    { id: 3, type: "mcq", section: "A", prompt: 'Simplify: <span class="math">2 &times; (a + 7)</span>', options: ["2a + 7", "2(a + 7)", "a2 + 14", "9a"], accepted: ["2(a + 7)"], displayAnswer: "2(a + 7)" },
+    { id: 4, type: "mcq", section: "A", prompt: 'Simplify completely: <span class="math">6 &times; 3 + 0 &times; x</span>', options: ["63", "18 + x", "18", "0"], accepted: ["18"], displayAnswer: "18" },
+    { id: 5, type: "text", section: "A", prompt: 'What is the coefficient of <span class="math">y</span> in <span class="math">&minus;y + 12</span>?', placeholder: "Enter number", accepted: ["-1"], displayAnswer: "−1" },
+    { id: 6, type: "text", section: "A", prompt: 'What is the constant term in <span class="math">8x &minus; 15</span>?', placeholder: "Enter number", accepted: ["-15"], displayAnswer: "−15" },
+
+    { id: 7, type: "text", section: "B", prompt: 'Write an expression using <span class="math">x</span> for &ldquo;twelve more than a number&rdquo;.', placeholder: "Write expression", accepted: ["x+12", "12+x"], displayAnswer: "x + 12" },
+    { id: 8, type: "text", section: "B", prompt: 'Write an expression using <span class="math">x</span> for &ldquo;nine less than twice a number&rdquo;.', placeholder: "Write expression", accepted: ["2x-9"], displayAnswer: "2x − 9" },
+    { id: 9, type: "text", section: "B", prompt: 'Write an expression using <span class="math">x</span> for &ldquo;the sum of a number and its square&rdquo;.', placeholder: "Write expression", accepted: ["x+x^2", "x^2+x"], displayAnswer: "x + x²" },
+    { id: 10, type: "mcq", section: "B", prompt: 'Program: <span class="math">Choose n &rarr; Add 4 &rarr; Multiply result by 3</span>', options: ["3n + 4", "n + 12", "3(n + 4)", "4n + 3"], accepted: ["3(n + 4)"], displayAnswer: "3(n + 4)" },
+    { id: 11, type: "mcq", section: "B", prompt: 'Which expression represents &ldquo;five less than triple a number <span class="math">x</span>&rdquo;?', options: ["5 − 3x", "3x − 5", "3(x − 5)", "5x − 3"], accepted: ["3x − 5"], displayAnswer: "3x − 5" },
+
+    { id: 12, type: "text", section: "C", prompt: '<b>Geometry:</b> Rectangle with length <span class="math">x</span> and width <span class="math">4</span>. Expression for its <b>area</b>.', placeholder: "Write expression", accepted: ["4x"], displayAnswer: "4x" },
+    { id: 13, type: "text", section: "C", prompt: '<b>Geometry:</b> Rectangle with length <span class="math">x</span> and width <span class="math">4</span>. Expression for its <b>perimeter</b>.', placeholder: "Write expression", accepted: ["2x+8", "8+2x", "2(x+4)", "2(4+x)"], displayAnswer: "2x + 8" },
+    { id: 14, type: "text", section: "C", prompt: 'Evaluate <span class="math">6x &minus; 7</span> for <span class="math">x = 4</span>.', placeholder: "Enter value", accepted: ["17"], displayAnswer: "17" },
+    { id: 15, type: "text", section: "C", prompt: 'Evaluate <span class="math">6x &minus; 7</span> for <span class="math">x = &minus;2</span>.', placeholder: "Enter value", accepted: ["-19"], displayAnswer: "−19" },
+    { id: 16, type: "text", section: "C", prompt: 'Evaluate <span class="math">3x + 5</span> for <span class="math">x = &minus;4</span>.', placeholder: "Enter value", accepted: ["-7"], displayAnswer: "−7" },
+    { id: 17, type: "text", section: "C", prompt: 'Evaluate <span class="math">10 &minus; 2a</span> for <span class="math">a = &minus;3</span>.', placeholder: "Enter value", accepted: ["16"], displayAnswer: "16" },
+
+    { id: 18, type: "text", section: "D", prompt: 'Evaluate <span class="math">3a &minus; 2b</span> for <span class="math">a = &minus;4</span> and <span class="math">b = 5</span>.', placeholder: "Enter value", accepted: ["-22"], displayAnswer: "−22" },
+    { id: 19, type: "text", section: "D", prompt: 'Evaluate <span class="math">x&sup2; &minus; 2x</span> for <span class="math">x = &minus;3</span>.', placeholder: "Enter value", accepted: ["15"], displayAnswer: "15" },
+    { id: 20, type: "text", section: "D", prompt: 'Evaluate <span class="math">2x&sup2; + 1</span> for <span class="math">x = &minus;2</span>.', placeholder: "Enter value", accepted: ["9"], displayAnswer: "9" },
+    { id: 21, type: "text", section: "D", prompt: '<b>Mystery Value:</b> If <span class="math">4x &minus; 5 = 19</span>, find <span class="math">x</span>.', placeholder: "Enter value", accepted: ["6"], displayAnswer: "6" },
+    { id: 22, type: "text", section: "D", prompt: '<b>Mystery Value:</b> If <span class="math">2x + 7 = 19</span>, find <span class="math">x</span>.', placeholder: "Enter value", accepted: ["6"], displayAnswer: "6" }
+  ];
+
+  let appConfig = (() => {
+    try { return { ...PRECONFIG, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.config) || "{}") }; }
+    catch { return { ...PRECONFIG }; }
+  })();
+  let submissions = (() => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.submissions) || "[]"); }
+    catch { return []; }
+  })();
+  let selectedConfidence = "Mostly Okay", hwStartTime = null, currentModuleIndex = -1, activeDetailSub = null;
+
+  const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName("Roster & Submissions") || ss.insertSheet("Roster & Submissions");
+    var headers = ["Timestamp","Student Name","Class","Confidence","Time Spent (min)","Score (/22)","Percentage (%)","Mastery Status","Sec A","Sec B","Sec C","Sec D","Wrong Questions"];
+    if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+    if (data.isTest) return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);
+    sheet.appendRow([new Date(data.submittedAt||Date.now()).toLocaleString(), data.studentName, data.studentClass, data.confidence, data.timeSpentMin, data.totalScore+"/22", data.percentage+"%", data.masteryStatus, data.secA, data.secB, data.secC, data.secD, data.wrongQuestions]);
+    return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({status:"error", message:err.toString()})).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+  function renderHomeworkForm() {
+    const container = document.getElementById("hwQuestionsList");
+    if (!container) return;
+    container.innerHTML = ["A", "B", "C", "D"].map((k) => {
+      const qs = HW_QUESTIONS.filter((q) => q.section === k);
+      return `
+        <div class="bg-slate-50/80 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h3 class="text-sm sm:text-base font-extrabold text-indigo-950">${HW_SECTIONS[k].title}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${qs.map((q) => q.type === "mcq" ? `
+              <div class="bg-white border border-slate-200 rounded-xl p-4">
+                <div class="text-xs font-extrabold text-[#9b1454] mb-1">Question ${q.id} (Multiple Choice)</div>
+                <div class="text-sm text-slate-800 leading-relaxed mb-2.5">${q.prompt}</div>
+                <div class="space-y-1.5">
+                  ${q.options.map((opt) => `<label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-pink-50/40 cursor-pointer text-sm"><input type="radio" name="hw-q-${q.id}" value="${escapeAttr(opt)}" class="accent-[#d81b72]"> <span class="math">${opt}</span></label>`).join("")}
+                </div>
+              </div>` : `
+              <div class="bg-white border border-slate-200 rounded-xl p-4">
+                <div class="text-xs font-extrabold text-[#9b1454] mb-1">Question ${q.id}</div>
+                <div class="text-sm text-slate-800 leading-relaxed mb-2.5">${q.prompt}</div>
+                <input type="text" id="hw-q-${q.id}" placeholder="${escapeAttr(q.placeholder)}" class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-[#d81b72] focus:outline-none text-sm font-medium" />
+              </div>`).join("")}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function getHwAnswer(q) {
+    if (q.type === "mcq") {
+      const sel = document.querySelector(`input[name="hw-q-${q.id}"]:checked`);
+      return sel ? sel.value : "";
+    }
+    const el = document.getElementById(`hw-q-${q.id}`);
+    return el ? el.value.trim() : "";
+  }
+
+  function selectConfidence(val, btn) {
+    selectedConfidence = val;
+    document.querySelectorAll(".confidence-card").forEach((c) => c.classList.remove("selected"));
+    if (btn) btn.classList.add("selected");
+  }
+
+  const MODULE_TITLES = [
+    "Module 0: Prior Knowledge Warm-Up",
+    "Module 1: Writing Conventions",
+    "Module 2: Anatomy of an Expression",
+    "Module 3: Translating Words & Programs",
+    "Module 4: Evaluating Expressions",
+    "Module 5: Graded Homework (22 Qs)"
+  ];
+
+  function updateNavButtonsState() {
+    const isSingleMod = currentModuleIndex >= 0 && currentModuleIndex <= 5;
+    const prevDisabled = !isSingleMod || currentModuleIndex <= 0;
+    const nextDisabled = !isSingleMod || currentModuleIndex >= 5;
+
+    ["topPrevBtn", "botPrevBtn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.disabled = prevDisabled;
+        btn.classList.toggle("opacity-40", prevDisabled);
+        btn.classList.toggle("pointer-events-none", prevDisabled);
+      }
+    });
+
+    ["topNextBtn", "botNextBtn"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.disabled = nextDisabled;
+        btn.classList.toggle("opacity-40", nextDisabled);
+        btn.classList.toggle("pointer-events-none", nextDisabled);
+      }
+    });
+  }
+
+  function showFrontPage() {
+    currentModuleIndex = -1;
+    document.getElementById("frontPageView").classList.remove("hidden");
+    document.getElementById("modulePagesWrapper").classList.add("hidden");
+    updateNavButtonsState();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openModule(idx) {
+    if (idx < 0 || idx > 5) return;
+    currentModuleIndex = idx;
+    if (idx === 5 && !hwStartTime) hwStartTime = Date.now();
+    document.getElementById("frontPageView").classList.add("hidden");
+    document.getElementById("modulePagesWrapper").classList.remove("hidden");
+    document.querySelectorAll(".lesson-module").forEach((el, i) => el.classList.toggle("hidden", i !== idx));
+    document.getElementById("topPageIndicator").textContent = MODULE_TITLES[idx];
+    updateNavButtonsState();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openFullLessonView() {
+    currentModuleIndex = 99;
+    if (!hwStartTime) hwStartTime = Date.now();
+    document.getElementById("frontPageView").classList.add("hidden");
+    document.getElementById("modulePagesWrapper").classList.remove("hidden");
+    document.querySelectorAll(".lesson-module").forEach((el) => el.classList.remove("hidden"));
+    document.getElementById("topPageIndicator").textContent = "Full Lesson View (All Modules)";
+    updateNavButtonsState();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function navigateModule(d) {
+    if (currentModuleIndex >= 0 && currentModuleIndex <= 5) {
+      const n = currentModuleIndex + d;
+      if (n >= 0 && n <= 5) openModule(n);
+    }
+  }
+
+  function handleBrandClick() {
+    if (!document.getElementById("teacherConsole").classList.contains("hidden")) {
+      exitTeacherMode();
+    } else {
+      showFrontPage();
+    }
+  }
+
+  const activities = [...document.querySelectorAll("[data-activity]")];
+  const totalActivities = activities.length;
+  const completedActivities = new Set();
+  const celebratedMods = new Set();
+  const modTotals = { 0: 4, 1: 5, 2: 5, 3: 5, 4: 5 };
+  document.getElementById("totalCount").textContent = totalActivities;
+
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/\s+/g, "")
+      .replace(/[−–—]/g, "-")
+      .replace(/[×·]/g, "*")
+      .replace(/²/g, "^2")
+      .replace(/³/g, "^3");
+  }
+
+  function updateProgressUI() {
+    const done = completedActivities.size;
+    const pct = totalActivities ? Math.round((done / totalActivities) * 100) : 0;
+    document.getElementById("doneCount").textContent = done;
+    document.getElementById("headerProgressBar").style.width = pct + "%";
+    document.getElementById("heroProgressBar").style.width = pct + "%";
+    document.getElementById("heroProgressText").textContent = `${pct}% (${done} / ${totalActivities} activities)`;
+    [0, 1, 2, 3, 4].forEach((m) => {
+      const mDone = activities.filter((el) => Number(el.dataset.module) === m && completedActivities.has(el.dataset.activity)).length;
+      const mTot = modTotals[m];
+      const full = mDone === mTot;
+      const b = document.getElementById(`card-badge-${m}`);
+      if (b) b.textContent = full ? `✓ ${mDone}/${mTot} Complete` : `${mDone} / ${mTot} Done`;
+      const s = document.getElementById(`status-mod-${m}`);
+      if (s) s.textContent = `Module ${m} progress: ${mDone} / ${mTot}${full ? " ✓" : ""}`;
+      if (full && !celebratedMods.has(m)) {
+        celebratedMods.add(m);
+        launchConfetti();
+      }
+    });
+  }
+
+  function setPracticeFeedback(id, ok, okMsg, failMsg) {
+    const el = document.getElementById("fb-" + id);
+    if (!el) return;
+    el.textContent = ok ? okMsg : (failMsg || "Not quite. Try again.");
+    el.className = "mt-2 text-sm font-bold min-h-[20px] " + (ok ? "text-emerald-700" : "text-rose-600");
+    if (ok) {
+      completedActivities.add(id);
+      document.querySelector(`[data-activity="${id}"]`)?.classList.add("is-done");
+      updateProgressUI();
+    }
+  }
+
+  function checkNum(id, exp, okMsg) {
+    const inp = document.getElementById("in-" + id);
+    const r = norm(inp ? inp.value : "");
+    if (!r || Number.isNaN(Number(r))) return setPracticeFeedback(id, false, "", "Enter a valid number.");
+    setPracticeFeedback(id, Number(r) === exp, okMsg);
+  }
+
+  function checkExpr(id, list, okMsg) {
+    const inp = document.getElementById("in-" + id);
+    const r = norm(inp ? inp.value : "");
+    if (!r) return setPracticeFeedback(id, false, "", "Type an expression.");
+    setPracticeFeedback(id, list.map(norm).includes(r), okMsg);
+  }
+
+  function checkRadio(id, ans, okMsg) {
+    const s = document.querySelector(`input[name="q-${id}"]:checked`);
+    if (!s) return setPracticeFeedback(id, false, "", "Select an option.");
+    setPracticeFeedback(id, s.value === ans, okMsg);
+  }
+
+  function checkMulti(id, exp, okMsg) {
+    const c = [...document.querySelectorAll(`.multi-${id}:checked`)].map((x) => x.value).sort().join(",");
+    setPracticeFeedback(id, c === exp.slice().sort().join(","), okMsg);
+  }
+
+  function toggleBox(id) {
+    document.getElementById(id)?.classList.toggle("hidden");
+  }
+
+  function toggleHint(id) {
+    toggleBox("hint-" + id);
+  }
+
+  function getMasteryLabel(p) {
+    return p >= 85 ? "Mastery" : p >= 70 ? "Proficient" : p >= 50 ? "Developing" : "Needs Support";
+  }
+
+  function getMasteryBadgeClass(l) {
+    return l === "Mastery" ? "bg-emerald-100 text-emerald-800" :
+           l === "Proficient" ? "bg-sky-100 text-sky-800" :
+           l === "Developing" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800";
+  }
+
+  function attemptHomeworkSubmit() {
+    const nameEl = document.getElementById("studentName");
+    if (!nameEl.value.trim()) {
+      document.getElementById("nameError").classList.remove("hidden");
+      nameEl.focus();
+      return;
+    }
+    document.getElementById("nameError").classList.add("hidden");
+    const blanks = HW_QUESTIONS.filter((q) => !getHwAnswer(q)).length;
+    if (blanks > 0) {
+      document.getElementById("blankHwMsg").textContent = `You have ${blanks} unanswered question(s). Go back or submit now?`;
+      openModal("blankHwModal");
+      return;
+    }
+    finalizeHomeworkSubmission();
+  }
+
+  async function finalizeHomeworkSubmission() {
+    const btn = document.getElementById("submitHwBtn");
+    btn.disabled = true;
+    btn.textContent = "Submitting...";
+    const studentName = document.getElementById("studentName").value.trim();
+    const studentClass = document.getElementById("studentClass").value;
+    const timeSpentMin = hwStartTime ? Math.max(1, Math.round((Date.now() - hwStartTime) / 60000)) : 1;
+    const sectionScores = { A: { correct: 0, total: 0 }, B: { correct: 0, total: 0 }, C: { correct: 0, total: 0 }, D: { correct: 0, total: 0 } };
+    let totalScore = 0;
+    const wrongList = [];
+    const qAnswers = {};
+    const results = HW_QUESTIONS.map((q) => {
+      const raw = getHwAnswer(q);
+      const ok = q.accepted.map(norm).includes(norm(raw));
+      sectionScores[q.section].total++;
+      if (ok) {
+        totalScore++;
+        sectionScores[q.section].correct++;
+      } else {
+        wrongList.push(`Q${q.id}`);
+      }
+      qAnswers[`Q${q.id}`] = raw || "(blank)";
+      return {
+        id: q.id,
+        section: q.section,
+        promptText: q.prompt.replace(/<[^>]+>/g, ""),
+        studentAnswer: raw || "(blank)",
+        expectedAnswer: q.displayAnswer,
+        isCorrect: ok
+      };
+    });
+    const maxScore = HW_QUESTIONS.length;
+    const percentage = Math.round((totalScore / maxScore) * 100);
+    const masteryStatus = getMasteryLabel(percentage);
+    const weak = ["A", "B", "C", "D"].filter((k) => (sectionScores[k].correct / sectionScores[k].total) < 0.75);
+    const focusRecommendations = weak.length
+      ? weak.map((k) => `${HW_SECTIONS[k].short}: ${HW_SECTIONS[k].suggestion}`).join(" | ")
+      : "Excellent mastery!";
+    const record = {
+      id: "sub-" + Date.now(),
+      submittedAt: Date.now(),
+      studentName,
+      studentClass,
+      confidence: selectedConfidence,
+      timeSpentMin,
+      totalScore,
+      maxScore,
+      percentage,
+      masteryStatus,
+      sectionScores,
+      secA: `${sectionScores.A.correct}/${sectionScores.A.total}`,
+      secB: `${sectionScores.B.correct}/${sectionScores.B.total}`,
+      secC: `${sectionScores.C.correct}/${sectionScores.C.total}`,
+      secD: `${sectionScores.D.correct}/${sectionScores.D.total}`,
+      wrongQuestions: wrongList.length ? wrongList.join(", ") : "None",
+      focusRecommendations,
+      qAnswers,
+      results,
+      synced: false
+    };
+    if (appConfig.scriptUrl) {
+      record.synced = await postRecordToGoogleSheets(record);
+    }
+    submissions.unshift(record);
+    localStorage.setItem(STORAGE_KEYS.submissions, JSON.stringify(submissions));
+    btn.disabled = false;
+    btn.textContent = "Submit Homework →";
+    document.getElementById("hwFormContainer").classList.add("hidden");
+    document.getElementById("hwConfirmationScreen").classList.remove("hidden");
+    document.getElementById("hwConfirmMessage").textContent = `Thank you, ${studentName} (${studentClass})! Your homework has been submitted.`;
+    document.getElementById("card-badge-5").textContent = "✓ Submitted";
+    launchConfetti();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function postRecordToGoogleSheets(record) {
+    if (!appConfig.scriptUrl || !navigator.onLine) return false;
+    try {
+      await fetch(appConfig.scriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...record, teacherEmail: appConfig.teacherEmail, teacherName: appConfig.teacherName })
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function handleModeToggle() {
+    if (!document.getElementById("teacherConsole").classList.contains("hidden")) {
+      exitTeacherMode();
+    } else {
+      document.getElementById("passcodeInput").value = "";
+      document.getElementById("passcodeError").textContent = "";
+      openModal("passcodeModal");
+      setTimeout(() => document.getElementById("passcodeInput")?.focus(), 50);
+    }
+  }
+
+  function submitPasscode() {
+    if (document.getElementById("passcodeInput").value.trim() === TEACHER_PASSCODE) {
+      closeModal("passcodeModal");
+      document.getElementById("studentApp").classList.add("hidden");
+      document.getElementById("studentHeaderProgress").classList.add("hidden");
+      document.getElementById("headerProgressTrack").classList.add("hidden");
+      document.getElementById("teacherConsole").classList.remove("hidden");
+      document.getElementById("modeLabel").textContent = "Exit Teacher Console";
+      document.getElementById("headerSubtitle").textContent = "Teacher Console · Lesson Plan, Roster & Analytics";
+      populateConfigInputs();
+      renderTeacherConsole();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      document.getElementById("passcodeError").textContent = "Incorrect passcode.";
+    }
+  }
+
+  function exitTeacherMode() {
+    document.getElementById("teacherConsole").classList.add("hidden");
+    document.getElementById("studentApp").classList.remove("hidden");
+    document.getElementById("studentHeaderProgress").classList.remove("hidden");
+    document.getElementById("headerProgressTrack").classList.remove("hidden");
+    document.getElementById("modeLabel").textContent = "Teacher Console";
+    document.getElementById("headerSubtitle").textContent = "Lesson 1: Introduction to Algebra";
+    showFrontPage();
+  }
+
+  function switchTeacherTab(tab) {
+    ["roster", "analysis", "lessonplan", "sheets", "tools"].forEach((t) => {
+      document.getElementById(`teacherTab-${t}`)?.classList.toggle("hidden", t !== tab);
+      const btn = document.getElementById(`tabBtn-${t}`);
+      if (btn) {
+        btn.className = t === tab
+          ? "px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-[#9b1454] text-white cursor-pointer"
+          : "px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white text-indigo-950 border border-pink-200 hover:bg-pink-50 cursor-pointer";
+      }
+    });
+    if (tab === "roster" || tab === "analysis") {
+      renderTeacherConsole();
+    }
+  }
+
+  function renderTeacherConsole() {
+    const q = (document.getElementById("searchStudentInput")?.value || "").toLowerCase();
+    const cls = document.getElementById("filterClassSelect")?.value || "ALL";
+    const mast = document.getElementById("filterMasterySelect")?.value || "ALL";
+    const filtered = submissions.filter((s) =>
+      (!q || String(s.studentName || "").toLowerCase().includes(q)) &&
+      (cls === "ALL" || s.studentClass === cls) &&
+      (mast === "ALL" || s.masteryStatus === mast)
+    );
+
+    const tbody = document.getElementById("rosterTableBody");
+    tbody.innerHTML = filtered.length ? filtered.map((s) => `
+      <tr class="hover:bg-pink-50/40">
+        <td class="py-3 px-3 font-bold text-indigo-950">${escapeHtml(s.studentName)}</td>
+        <td class="py-3 px-2.5">${escapeHtml(s.studentClass)}</td>
+        <td class="py-3 px-2.5 text-xs">${escapeHtml(s.confidence)}</td>
+        <td class="py-3 px-2.5 text-xs">${s.timeSpentMin}m</td>
+        <td class="py-3 px-2.5 font-extrabold text-[#9b1454]">${s.totalScore}/${s.maxScore || 22} (${s.percentage}%)</td>
+        <td class="py-3 px-2.5"><span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${getMasteryBadgeClass(s.masteryStatus)}">${s.masteryStatus}</span></td>
+        <td class="py-3 px-2.5 text-xs font-bold ${s.synced ? "text-emerald-700" : "text-amber-700"}">${s.synced ? "✓ Synced" : "⏳ Local"}</td>
+        <td class="py-3 px-3 text-right space-x-1"><button type="button" onclick="openStudentDetail('${s.id}')" class="px-2.5 py-1 rounded-lg bg-pink-100 text-[#9b1454] font-bold text-xs cursor-pointer">View</button><button type="button" onclick="deleteStudentSubmission('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-xs cursor-pointer">Delete</button></td>
+      </tr>`).join("") : '<tr><td colspan="8" class="py-10 text-center text-slate-400">No submissions match your filter.</td></tr>';
+
+    document.getElementById("kpiTotal").textContent = filtered.length;
+    if (!filtered.length) {
+      document.getElementById("kpiAvg").textContent = "--%";
+      document.getElementById("kpiMastered").textContent = "0";
+      document.getElementById("kpiSupport").textContent = "0";
+      document.getElementById("kpiAvgTime").textContent = "--m";
+      document.getElementById("classSectionBars").innerHTML = '<p class="text-xs text-slate-500">No submissions yet.</p>';
+      document.getElementById("mostMissedList").innerHTML = '<p class="text-xs text-slate-500">No submissions yet.</p>';
+      document.getElementById("focusSuggestionsList").innerHTML = '<p class="text-xs text-slate-500">No submissions yet.</p>';
+      return;
+    }
+
+    document.getElementById("kpiAvg").textContent = Math.round(filtered.reduce((a, b) => a + b.percentage, 0) / filtered.length) + "%";
+    document.getElementById("kpiMastered").textContent = filtered.filter((s) => s.percentage >= 85).length;
+    document.getElementById("kpiSupport").textContent = filtered.filter((s) => s.percentage < 50).length;
+    document.getElementById("kpiAvgTime").textContent = Math.round(filtered.reduce((a, b) => a + (b.timeSpentMin || 1), 0) / filtered.length) + "m";
+
+    const secTotals = { A: { c: 0, t: 0 }, B: { c: 0, t: 0 }, C: { c: 0, t: 0 }, D: { c: 0, t: 0 } };
+    const missedCounts = {};
+    filtered.forEach((sub) => {
+      (sub.results || []).forEach((r) => {
+        if (secTotals[r.section]) {
+          secTotals[r.section].t++;
+          if (r.isCorrect) secTotals[r.section].c++;
+        }
+        if (!r.isCorrect) {
+          missedCounts[r.id] = (missedCounts[r.id] || 0) + 1;
+        }
+      });
+    });
+
+    document.getElementById("classSectionBars").innerHTML = ["A", "B", "C", "D"].map((k) => {
+      const st = secTotals[k];
+      const pct = st.t ? Math.round((st.c / st.t) * 100) : 0;
+      return `
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span>${escapeHtml(HW_SECTIONS[k].short)}</span>
+            <span>${st.c}/${st.t} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-[#9b1454] to-[#d81b72]" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+    }).join("");
+
+    const topMissed = Object.entries(missedCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    document.getElementById("mostMissedList").innerHTML = topMissed.length ? topMissed.map(([qid, cnt]) => {
+      const qObj = HW_QUESTIONS.find((item) => item.id === Number(qid));
+      const label = qObj ? qObj.prompt.replace(/<[^>]+>/g, "") : `Question ${qid}`;
+      return `<div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-800"><b>Q${qid}:</b> ${escapeHtml(label)}</span>
+        <span class="text-xs font-extrabold text-rose-700 shrink-0">${cnt}/${filtered.length} missed</span>
+      </div>`;
+    }).join("") : '<p class="text-xs text-emerald-700 font-semibold">No missed questions in this view!</p>';
+
+    const weakSecs = ["A", "B", "C", "D"].filter((k) => {
+      const st = secTotals[k];
+      return st.t > 0 && (st.c / st.t) < 0.75;
+    });
+    document.getElementById("focusSuggestionsList").innerHTML = weakSecs.length ? weakSecs.map((k) => `
+      <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+        <div class="text-xs font-extrabold uppercase text-amber-800">${escapeHtml(HW_SECTIONS[k].short)}</div>
+        <p class="text-xs sm:text-sm text-slate-700 mt-1">${escapeHtml(HW_SECTIONS[k].suggestion)}</p>
+      </div>`).join("") : '<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 font-semibold">All sections are above 75% accuracy!</div>';
+  }
+
+  function loadSampleDemoData() {
+    const demoStudents = [
+      { name: "Lina Benali", cls: "4ème A", conf: "Very Confident", min: 11, ans: ["9x − y","b² + 4b","2(a + 7)","18","-1","-15","x+12","2x-9","x+x^2","3(n + 4)","3x − 5","4x","2x+8","17","-19","-7","16","-22","15","9","6","6"] },
+      { name: "Youssef Haddad", cls: "4ème A", conf: "Mostly Okay", min: 15, ans: ["9x − y","2b + 4b","2(a + 7)","18","-1","-15","x+12","9-2x","x+x^2","3(n + 4)","3x − 5","4x","2x+8","17","-19","-7","16","-22","-15","9","6","6"] },
+      { name: "Camille Laurent", cls: "4ème B", conf: "Mostly Okay", min: 14, ans: ["9x − y","b² + 4b","2(a + 7)","63","1","-15","x+12","2x-9","2x","3n + 4","3x − 5","4x","4+x","17","-5","-7","16","-2","-3","9","6","6"] },
+      { name: "Noah Dubois", cls: "4ème B", conf: "Need More Help", min: 19, ans: ["9x − 1y","b² + 4b","2a + 7","18","1","15","12x","9-2x","x^2","3(n + 4)","5 − 3x","x+4","4x","17","-19","-7","16","-2","-15","5","4","6"] },
+      { name: "Inès Mansouri", cls: "4ème C", conf: "Very Confident", min: 12, ans: ["9x − y","b² + 4b","2(a + 7)","18","-1","-15","x+12","2x-9","x+x^2","3(n + 4)","3x − 5","4x","2(x+4)","17","-19","-7","16","-22","15","9","6","6"] }
+    ];
+
+    submissions = [];
+    demoStudents.forEach((st, idx) => {
+      const sectionScores = { A: { correct: 0, total: 0 }, B: { correct: 0, total: 0 }, C: { correct: 0, total: 0 }, D: { correct: 0, total: 0 } };
+      let score = 0;
+      const wrongList = [];
+      const qAnswers = {};
+      const results = HW_QUESTIONS.map((q, i) => {
+        const raw = st.ans[i];
+        const ok = q.accepted.map(norm).includes(norm(raw));
+        sectionScores[q.section].total++;
+        if (ok) {
+          score++;
+          sectionScores[q.section].correct++;
+        } else {
+          wrongList.push(`Q${q.id}`);
+        }
+        qAnswers[`Q${q.id}`] = raw;
+        return {
+          id: q.id,
+          section: q.section,
+          promptText: q.prompt.replace(/<[^>]+>/g, ""),
+          studentAnswer: raw,
+          expectedAnswer: q.displayAnswer,
+          isCorrect: ok
+        };
+      });
+      const pct = Math.round((score / 22) * 100);
+      const weak = ["A", "B", "C", "D"].filter((k) => (sectionScores[k].correct / sectionScores[k].total) < 0.75);
+      submissions.push({
+        id: "demo-" + Date.now() + "-" + idx,
+        submittedAt: Date.now() - (idx + 1) * 480000,
+        studentName: st.name,
+        studentClass: st.cls,
+        confidence: st.conf,
+        timeSpentMin: st.min,
+        totalScore: score,
+        maxScore: 22,
+        percentage: pct,
+        masteryStatus: getMasteryLabel(pct),
+        sectionScores,
+        secA: `${sectionScores.A.correct}/${sectionScores.A.total}`,
+        secB: `${sectionScores.B.correct}/${sectionScores.B.total}`,
+        secC: `${sectionScores.C.correct}/${sectionScores.C.total}`,
+        secD: `${sectionScores.D.correct}/${sectionScores.D.total}`,
+        wrongQuestions: wrongList.length ? wrongList.join(", ") : "None",
+        focusRecommendations: weak.length ? weak.map((k) => `${HW_SECTIONS[k].short}: ${HW_SECTIONS[k].suggestion}`).join(" | ") : "Excellent mastery!",
+        qAnswers,
+        results,
+        synced: false
+      });
+    });
+
+    localStorage.setItem(STORAGE_KEYS.submissions, JSON.stringify(submissions));
+    renderTeacherConsole();
+    switchTeacherTab("roster");
+    showToast("Loaded 5 sample 4ème students!", "bg-emerald-600");
+  }
+
+  function openStudentDetail(id) {
+    activeDetailSub = submissions.find((s) => s.id === id);
+    if (!activeDetailSub) return;
+    document.getElementById("detailStudentTitle").textContent = `${activeDetailSub.studentName} (${activeDetailSub.studentClass})`;
+    document.getElementById("detailStudentMeta").textContent = `Score: ${activeDetailSub.totalScore}/${activeDetailSub.maxScore || 22} (${activeDetailSub.percentage}%) · ${activeDetailSub.masteryStatus}`;
+    document.getElementById("studentDetailBody").innerHTML = (activeDetailSub.results || []).map((r) => `
+      <div class="p-3 rounded-xl border ${r.isCorrect ? "bg-emerald-50/40 border-emerald-200" : "bg-rose-50/60 border-rose-300"}">
+        <div class="text-xs font-bold">Q${r.id} &middot; ${r.isCorrect ? "✓ Correct" : "✗ Wrong"}</div>
+        <div class="text-xs mt-1">Student: <b>${escapeHtml(r.studentAnswer)}</b> | Expected: <b>${escapeHtml(r.expectedAnswer)}</b></div>
+      </div>`).join("");
+    openModal("studentDetailModal");
+  }
+
+  function printCurrentParentReport() {
+    window.print();
+  }
+
+  function populateConfigInputs() {
+    document.getElementById("cfgScriptUrl").value = appConfig.scriptUrl || "";
+    document.getElementById("cfgTeacherEmail").value = appConfig.teacherEmail || "";
+    document.getElementById("cfgTeacherName").value = appConfig.teacherName || "";
+    document.getElementById("appsScriptCode").textContent = APPS_SCRIPT_TEMPLATE;
+  }
+
+  function saveSheetsConfig() {
+    appConfig = {
+      scriptUrl: document.getElementById("cfgScriptUrl").value.trim(),
+      teacherEmail: document.getElementById("cfgTeacherEmail").value.trim(),
+      teacherName: document.getElementById("cfgTeacherName").value.trim()
+    };
+    localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(appConfig));
+    showToast("Settings saved!", "bg-emerald-600");
+  }
+
+  async function testSheetsConnection() {
+    saveSheetsConfig();
+    if (!appConfig.scriptUrl) return showToast("Paste URL first.", "bg-rose-600");
+    await fetch(appConfig.scriptUrl, { method: "POST", mode: "no-cors", body: JSON.stringify({ isTest: true }) });
+    showToast("Test signal sent!", "bg-emerald-600");
+  }
+
+  async function syncAllPendingToSheets() {
+    saveSheetsConfig();
+    let count = 0;
+    for (const r of submissions.filter((s) => !s.synced)) {
+      if (await postRecordToGoogleSheets(r)) {
+        r.synced = true;
+        count++;
+      }
+    }
+    localStorage.setItem(STORAGE_KEYS.submissions, JSON.stringify(submissions));
+    renderTeacherConsole();
+    showToast(`Synced ${count} submission(s)!`, "bg-emerald-600");
+  }
+
+  function downloadPreConfiguredHTML() {
+    saveSheetsConfig();
+    const raw = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const updated = raw.replace(/const PRECONFIG = \{[\s\S]*?\};/, `const PRECONFIG = ${JSON.stringify(appConfig)};`);
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([updated], { type: "text/html" }));
+    a.href = url;
+    a.download = "algebra_lesson1_student_ready.html";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function copyAppsScript() {
+    navigator.clipboard?.writeText(APPS_SCRIPT_TEMPLATE);
+    showToast("Copied!", "bg-emerald-600");
+  }
+
+  function exportClassCSV() {
+    if (!submissions.length) return showToast("No submissions.", "bg-amber-600");
+    const headers = ["Timestamp","Student Name","Class","Confidence","Time","Score","Percent","Mastery","Sec A","Sec B","Sec C","Sec D","Wrong"];
+    const rows = submissions.map((s) => [
+      new Date(s.submittedAt).toLocaleString(),
+      s.studentName,
+      s.studentClass,
+      s.confidence,
+      s.timeSpentMin,
+      `${s.totalScore}/22`,
+      `${s.percentage}%`,
+      s.masteryStatus,
+      s.secA,
+      s.secB,
+      s.secC,
+      s.secD,
+      s.wrongQuestions
+    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv" }));
+    a.href = url;
+    a.download = "algebra_lesson1_roster.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function deleteStudentSubmission(id) {
+    const sub = submissions.find((s) => s.id === id);
+    if (!sub) return;
+    if (!confirm(`Delete "${sub.studentName}" (${sub.studentClass}) from browser storage?`)) return;
+    submissions = submissions.filter((s) => s.id !== id);
+    localStorage.setItem(STORAGE_KEYS.submissions, JSON.stringify(submissions));
+    if (activeDetailSub && activeDetailSub.id === id) {
+      activeDetailSub = null;
+      closeModal("studentDetailModal");
+    }
+    renderTeacherConsole();
+    showToast(`Deleted ${sub.studentName} from browser.`, "bg-rose-600");
+  }
+
+  function clearAllSubmissionsConfirmed() {
+    submissions = [];
+    localStorage.setItem(STORAGE_KEYS.submissions, "[]");
+    closeModal("clearConfirmModal");
+    renderTeacherConsole();
+    showToast("Local submissions cleared.", "bg-rose-600");
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function escapeAttr(s) {
+    return String(s || "").replace(/"/g, "&quot;");
+  }
+
+  function openModal(id) {
+    document.getElementById(id)?.classList.remove("hidden");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id)?.classList.add("hidden");
+  }
+
+  function showToast(msg, bg) {
+    const t = document.getElementById("toastBanner");
+    t.textContent = msg;
+    t.className = `fixed bottom-5 right-5 z-[90] max-w-sm rounded-2xl px-4 py-3 text-sm font-bold text-white shadow-xl ${bg}`;
+    t.classList.remove("hidden");
+    setTimeout(() => t.classList.add("hidden"), 3000);
+  }
+
+  function launchConfetti() {
+    const c = document.getElementById("confettiCanvas");
+    if (!c) return;
+    const ctx = c.getContext("2d");
+    c.width = innerWidth;
+    c.height = innerHeight;
+    const p = Array.from({ length: 45 }, () => ({
+      x: Math.random() * c.width,
+      y: -10,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 3 + Math.random() * 3,
+      col: ["#9b1454", "#d81b72", "#312e81", "#059669"][Math.floor(Math.random() * 4)]
+    }));
+    let f = 0;
+    function step() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      p.forEach((o) => {
+        o.x += o.vx;
+        o.y += o.vy;
+        ctx.fillStyle = o.col;
+        ctx.fillRect(o.x, o.y, 8, 4);
+      });
+      if (++f < 75) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, c.width, c.height);
+    }
+    step();
+  }
+
+  document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.classList.add("hidden");
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach((m) => m.classList.add("hidden"));
+    }
+  });
+
+  document.querySelectorAll('input[type="text"][data-verify]').forEach((i) => {
+    i.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById(i.dataset.verify)?.click();
+      }
+    });
+  });
+
+  document.getElementById("passcodeInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitPasscode();
+  });
+
+  renderHomeworkForm();
+  updateProgressUI();
+  updateNavButtonsState();
+</script>
+</body>
+</html>
