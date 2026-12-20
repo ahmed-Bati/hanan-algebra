@@ -1490,6 +1490,16 @@
  if (typeof renderHomeworkForm === 'function') renderHomeworkForm();
 if (typeof updateProgressUI === 'function') updateProgressUI();
 if (typeof updateNavButtonsState === 'function') updateNavButtonsState();
+  if (typeof window.openModule !== 'function') {
+  window.openModule = function (idx) {
+    console.warn('Fallback openModule called:', idx);
+  };
+}
+if (typeof window.openFullLessonView !== 'function') {
+  window.openFullLessonView = function () {
+    console.warn('Fallback openFullLessonView called');
+  };
+}
 </script>
 </body>
 </html>
